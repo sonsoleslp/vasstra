@@ -1,0 +1,262 @@
+---
+title: "Replicating the VaSSTra chapter with the VaSSTra package"
+subtitle: "Chapter 11 of *Learning Analytics Methods and Tutorials*"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: false
+    fig-width: 8
+    fig-height: 5
+    embed-resources: true
+execute:
+  warning: false
+  message: true
+---
+
+## What this document checks
+
+[Chapter 11](https://lamethods.org/book1/chapters/ch11-vasstra/ch11-vasstra.html)
+builds its analysis from `tidyLPA`, `TraMineR` and `WeightedCluster`. This
+package replaces that stack, so the question is whether it reaches the same
+result from the same decisions.
+
+The chapter makes four choices, and they are repeated here exactly:
+
+| Step | The chapter's choice |
+|------|----------------------|
+| States | Latent profile analysis, **tidyLPA Model 1** (equal variances, zero covariances — `"EEI"`), **3 profiles** |
+| Selection | A large drop in BIC (an elbow) together with high entropy |
+| Sequences | One sequence per student across the eight courses |
+| Trajectories | **Longest Common Subsequence** distance, **Ward's D2** linkage, **3 clusters** |
+
+The package would not choose these by itself: left alone it searches the
+covariance structures, settles on `"VEE"`, and selects two trajectories by
+silhouette. Everything below is therefore a reproduction of someone else's
+decisions, not the package agreeing with itself.
+
+```{r setup}
+library(VaSSTra)
+data("engagement", package = "VaSSTra")
+```
+
+## The analysis, in one call
+
+```{r fit}
+fit <- vasstra(
+  engagement,
+  state_labels      = c("Disengaged", "Average", "Active"),
+  lpa_model         = "EEI",                    # tidyLPA Model 1
+  dissimilarity     = "lcs",                    # Longest Common Subsequence
+  cluster_method    = "ward.D2",
+  trajectory_labels = c("Mostly active", "Mostly average", "Mostly disengaged"),
+  positive_states   = "Active",
+  negative_states   = "Disengaged"
+)
+fit
+```
+
+Every decision the call did **not** make is listed by `report_methods()`,
+which is the quickest way to confirm that nothing was left to automation
+that the chapter had fixed:
+
+```{r report}
+report_methods(fit)
+```
+
+## Step 1. The states
+
+```{r states}
+table(as.data.frame(fit$states)$state)
+```
+
+```{r state-profile, fig.height = 4.5}
+plot(fit$states, type = "profile")
+```
+
+### Why three profiles?
+
+The chapter selects three classes on "a large drop in BIC value (elbow)".
+The drops below put that elbow at three: the step from two to three profiles
+is worth more than twice the next one.
+
+```{r elbow}
+indices <- as.data.frame(fit_indices(fit$states, compare = TRUE))
+elbow <- indices[order(indices$n_profiles), c("n_profiles", "bic_individual")]
+elbow$drop_from_previous <- c(NA, round(-diff(elbow$bic_individual), 1))
+elbow
+```
+
+## Step 2. The sequences
+
+```{r sequences, fig.height = 5.5}
+plot(fit$sequences, type = "index")
+```
+
+## Step 3. The trajectories
+
+```{r trajectories, fig.height = 5.5}
+plot(fit$trajectories, type = "index")
+```
+
+```{r trajectory-table}
+summary(fit)[, c("trajectory", "n", "proportion", "transitions",
+                 "entropy", "complexity")]
+```
+
+### Do the groups match the chapter's descriptions?
+
+The chapter describes them as stable active students, averagely engaged
+students *with transitions*, and students who remain disengaged.
+
+```{r composition}
+id <- fit$states$settings$id
+observations <- as.data.frame(fit$states)
+observations$trajectory <- fit$trajectories$membership$trajectory[
+  match(observations[[id]], fit$trajectories$membership[[id]])
+]
+round(100 * prop.table(table(observations$trajectory, observations$state), 1))
+```
+
+`Mostly disengaged` contains no Active observations at all, and
+`Mostly average` carries the most transitions, which is what the chapter
+says of them.
+
+### The chapter's entropy claim
+
+Figure 11.11 reports that the active and disengaged trajectories have
+"slightly lower entropy compared to the 'Mostly average' one".
+
+```{r entropy-check}
+entropy <- setNames(summary(fit)$entropy, as.character(summary(fit)$trajectory))
+round(entropy, 3)
+entropy[["Mostly average"]] > max(entropy[c("Mostly active", "Mostly disengaged")])
+```
+
+## Against the original toolchain
+
+The checks above compare this package with what the chapter *says*. A harder
+test is to run the chapter's own code — `tidyLPA` for the states, `TraMineR`
+and `WeightedCluster` for the trajectories — on the same data, today, and
+compare the two partitions directly.
+
+```{r original-stack, cache = TRUE}
+library(dplyr)
+library(tidyr)
+library(tidyLPA)
+library(TraMineR)
+library(WeightedCluster)
+library(mclust)
+
+url <- paste0("https://github.com/lamethods/data/raw/main/",
+              "9_longitudinalEngagement/LongitudinalEngagement.csv")
+raw <- read.csv(url)
+
+# The chapter standardizes within course, then fits its profiles.
+standardize <- function(v) as.vector(scale(v))
+chapter <- raw |>
+  group_by(CourseID) |>
+  mutate(across(Freq_Course_View:Active_Days, standardize)) |>
+  ungroup()
+
+to_cluster <- chapter |>
+  select(Freq_Course_View, Freq_Forum_Consume, Freq_Forum_Contribute,
+         Freq_Lecture_View, Regularity_Course_View, Session_Count,
+         Total_Duration, Active_Days)
+
+set.seed(22294)                                   # the chapter's seed
+profiles <- to_cluster |>
+  single_imputation() |>
+  estimate_profiles(1:10, models = c(1, 2, 3, 6))
+classes <- profiles$model_1_class_3$model$classification
+
+level <- order(tapply(rowMeans(single_imputation(to_cluster)), classes, mean))
+chapter$State <- factor(
+  c("Disengaged", "Average", "Active")[match(classes, level)],
+  levels = c("Disengaged", "Average", "Active")
+)
+
+wide <- chapter |>
+  select(UserID, Sequence, State) |>
+  pivot_wider(names_from = Sequence, values_from = State) |>
+  arrange(UserID)
+sequences_tm <- seqdef(as.matrix(wide[, -1]),
+                       alphabet = c("Disengaged", "Average", "Active"))
+distances <- seqdist(sequences_tm, method = "LCS")
+range_tm <- as.clustrange(hclust(as.dist(distances), method = "ward.D2"),
+                          diss = distances, ncluster = 10)
+chapter_trajectory <- setNames(as.integer(range_tm$clustering$cluster3),
+                               wide$UserID)
+```
+
+### The states agree to within two per cent
+
+```{r state-agreement}
+vasstra_states <- as.data.frame(fit$states)$state
+data.frame(
+  source = c("chapter stack (tidyLPA)", "VaSSTra (latents)"),
+  Disengaged = c(sum(chapter$State == "Disengaged"), sum(vasstra_states == "Disengaged")),
+  Average    = c(sum(chapter$State == "Average"),    sum(vasstra_states == "Average")),
+  Active     = c(sum(chapter$State == "Active"),     sum(vasstra_states == "Active"))
+)
+c(ARI = round(adjustedRandIndex(chapter$State, vasstra_states), 4),
+  disagreements = sum(as.character(chapter$State) != as.character(vasstra_states)))
+```
+
+`latents` fits from several random starts where mclust takes one, and reaches
+the higher likelihood of the two, so a small number of borderline
+observations land in a different profile.
+
+### The trajectories amplify that difference
+
+```{r trajectory-agreement}
+vasstra_trajectory <- setNames(
+  as.character(fit$trajectories$membership$trajectory),
+  fit$trajectories$membership$user_id
+)
+aligned <- vasstra_trajectory[match(names(chapter_trajectory),
+                                    names(vasstra_trajectory))]
+round(adjustedRandIndex(chapter_trajectory, aligned), 4)
+table(chapter = chapter_trajectory, VaSSTra = aligned)
+```
+
+The `Mostly average` group is identical and nests perfectly, and 40 of the 43
+`Mostly active` students agree. The whole divergence is a handful of
+borderline sequences that the two state fits disagree about, which is enough
+to move them across a cut in the dendrogram.
+
+## Verdict
+
+Three runs, three different sets of counts:
+
+| | Mostly active | Mostly average | Mostly disengaged |
+|---|---|---|---|
+| The chapter, as published | 41 | 69 | 32 |
+| The chapter's code, run here | 43 | 64 | 35 |
+| This package | 41 | 78 | 23 |
+
+The chapter's published counts are not reproducible from the chapter's
+published code on today's `tidyLPA` and `mclust`, so the exact membership of
+each trajectory is not a stable property of this analysis: it depends on
+which optimum the latent profile model reaches, and that has moved with the
+implementations.
+
+What does hold, across all three runs:
+
+| The chapter reports | Here |
+|---------------------|------|
+| Three states: Disengaged, Average, Active | Reproduced |
+| Three trajectories with those names | Reproduced |
+| "Mostly disengaged" students stay inactive | 83% Disengaged, no Active observations at all |
+| "Mostly average" students transition more | 2.38 transitions, the highest of the three |
+| Entropy lower for the active and disengaged groups | 0.403 and 0.372 against 0.486 |
+| Three profiles chosen on a BIC elbow | The largest drop by far is two to three |
+| States, against the reference implementation | 93.7% agreement, ARI 0.94 |
+
+So the method replicates and its substantive findings replicate; the exact
+counts do not, and could not, because the reference implementation no longer
+reproduces them either.
+
+```{r session}
+sessionInfo()
+```

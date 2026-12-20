@@ -16,3 +16,6 @@ cran-comments.md
 README.html
 .claude/
 docs
+dev/*.html
+dev/*_cache/
+dev/*_files/
