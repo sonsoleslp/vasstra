@@ -1,0 +1,146 @@
+// VaSSTra site styling.
+//
+// The accents are the method figure's own three colours, so the site, the
+// schematic and the plots read as one thing rather than three.
+
+$vasstra-blue:  #0565A6;
+$vasstra-amber: #E2A02C;
+$vasstra-green: #009469;
+
+// --- navigation ------------------------------------------------------------
+
+.navbar {
+  border-bottom: 3px solid $vasstra-amber;
+  box-shadow: 0 1px 10px rgba(0, 0, 0, 0.04);
+}
+
+.navbar-nav .nav-link.active,
+.navbar-nav .nav-link:hover {
+  color: $vasstra-blue !important;
+}
+
+// --- headings --------------------------------------------------------------
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.01em;
+}
+
+main h2 {
+  margin-top: 2.2rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(5, 101, 166, 0.18);
+}
+
+// A small amber rule under the page title ties the header to the schematic.
+main > h1:first-of-type::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 4px;
+  margin-top: 0.6rem;
+  border-radius: 2px;
+  background: linear-gradient(90deg, $vasstra-amber, $vasstra-blue 60%, $vasstra-green);
+}
+
+// --- code ------------------------------------------------------------------
+
+div.sourceCode {
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-left: 4px solid rgba(5, 101, 166, 0.55);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+pre code {
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+// Printed output sits quieter than the code that produced it.
+pre:not([class]) code,
+.sourceCode.r + pre code {
+  color: #4a5361;
+}
+
+code:not(pre code) {
+  color: #8c5d18;
+  background-color: rgba(226, 160, 44, 0.10);
+  padding: 0.12em 0.32em;
+  border-radius: 4px;
+}
+
+// --- figures ---------------------------------------------------------------
+
+main img:not(.navbar-brand img):not(.logo) {
+  border-radius: 8px;
+}
+
+// --- tables ----------------------------------------------------------------
+
+main table {
+  font-size: 0.93rem;
+}
+
+main table thead th {
+  border-bottom: 2px solid rgba(5, 101, 166, 0.35);
+}
+
+// --- reference index and article cards -------------------------------------
+
+.template-reference-index .section h2,
+.template-article-index .section h2 {
+  color: $vasstra-blue;
+}
+
+.ref-index tbody tr:hover,
+.template-article-index .row > div:hover {
+  background-color: rgba(5, 101, 166, 0.04);
+}
+
+// --- table of contents -----------------------------------------------------
+
+#toc .nav-link.active {
+  color: $vasstra-blue;
+  border-left: 2px solid $vasstra-amber;
+  padding-left: 0.6rem;
+  font-weight: 600;
+}
+
+// --- footer ----------------------------------------------------------------
+
+footer {
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+  margin-top: 3rem;
+  padding-top: 1.2rem;
+  font-size: 0.9rem;
+}
+
+// --- dark mode -------------------------------------------------------------
+// The light switch is on, so every accent needs a readable dark counterpart.
+
+[data-bs-theme="dark"] {
+  code:not(pre code) {
+    color: #f0bf6a;
+    background-color: rgba(226, 160, 44, 0.16);
+  }
+
+  div.sourceCode {
+    border-color: rgba(255, 255, 255, 0.10);
+    border-left-color: rgba(130, 178, 211, 0.6);
+  }
+
+  main h2 {
+    border-bottom-color: rgba(130, 178, 211, 0.25);
+  }
+
+  pre:not([class]) code,
+  .sourceCode.r + pre code {
+    color: #aab4c0;
+  }
+
+  .template-reference-index .section h2,
+  .template-article-index .section h2,
+  #toc .nav-link.active {
+    color: #82b2d3;
+  }
+}

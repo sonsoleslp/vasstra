@@ -56,9 +56,11 @@ labels read low-to-high.
 `latents` package, from several random starts:
 each state is a multivariate Gaussian, and every observation gets a
 *posterior probability* of belonging to each state rather than a hard
-assignment. `lpa_model` selects the covariance structure. The default
-`"EEI"` (equal variances, zero covariances, tidyLPA model 1) is diagonal
-and equal across states, a parsimonious choice. Because it is a
+assignment. `lpa_model` selects the covariance structure. The default `"auto"` compares
+all fourteen mclust structures and keeps the one that fits best, so the
+indicators may come out correlated within a state; naming one, such as the
+parsimonious `"EEI"` (equal variances, zero covariances, tidyLPA model 1,
+diagonal and equal across states), fits that structure alone. Because it is a
 probability model, the number of states can be compared by **BIC**, and
 classification quality by entropy and the posterior probabilities
 (`fit_indices(fit, compare = TRUE)`); `evaluate()` adds latents' own
@@ -187,11 +189,28 @@ trajectory step.
 fit <- vasstra(
   engagement,
   state_labels = c("Disengaged", "Average", "Active"),
+  lpa_model = "EEI",
   dissimilarity = "lcs",
   cluster_method = "ward.D2"
 )
 fit
 ```
+
+## How firm is a trajectory membership?
+
+Step 3 clusters sequences that step 1 produced, so a disagreement about a few
+observations can move a whole student. On the `engagement` data the states
+estimated here and those from the chapter's own `tidyLPA` code agree on 98%
+of observations (adjusted Rand index 0.94), yet their trajectories agree
+considerably less (0.71): 23 differently assigned observations out of 1136
+move 11 of 142 students across a cut in the dendrogram.
+
+The groups themselves are stable — the same three types appear, with the same
+sizes to within a handful of students — but which group a *particular*
+borderline student lands in is not. Read trajectory membership as a summary
+of a cohort rather than a fixed property of a person, and where it matters,
+compare the candidates with `trajectory_choices()` and check how far the
+assignment survives a different state model.
 
 ## Backend
 

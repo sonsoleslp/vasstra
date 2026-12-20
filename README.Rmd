@@ -11,6 +11,9 @@ knitr::opts_chunk$set(
   fig.path = "man/figures/README-",
   out.width = "100%",
   dpi = 150,
+  # The quartz PNG device colour-manages its output, so a state palette
+  # comes out darker than it was set; ragg writes the colours as given.
+  dev = if (requireNamespace("ragg", quietly = TRUE)) "ragg_png" else "png",
   message = FALSE,
   warning = FALSE
 )
@@ -50,8 +53,11 @@ reported and recorded.
 ## Installation
 
 ```r
+install.packages("VaSSTra")
+
+# The development version:
 # install.packages("pak")
-pak::pak("sonsoleslp/vasstra")
+# pak::pak("sonsoleslp/vasstra")
 ```
 
 ## One call
@@ -69,16 +75,18 @@ vasstra(engagement)
 
 States are estimated by latent profile analysis, fitted with `latents`, by
 default; `engine` switches to another mixture model or to k-means, PAM, or
-hierarchical clustering. Automatic selection
-compares 2 through 6 candidates. Here it settles on five states. Naming the
-states fixes the count instead, and naming any other decision takes it over.
+hierarchical clustering. Automatic selection compares 2 through 6 candidates
+and, unless `lpa_model` names one, every mclust covariance structure. Here it
+settles on three states under the `"VEE"` structure. Naming the states fixes
+the count instead, and naming any other decision takes it over.
 This is the fit the figure below is drawn from:
 
 ```{r fit}
 fit <- vasstra(
   engagement,
   state_labels  = c("Disengaged", "Average", "Active"),
-  state_colors  = c(Disengaged = "#D55E00", Average = "#0072B2", Active = "#009E73"),
+  # The palette of the method figure above: amber, blue, green.
+  state_colors  = c(Disengaged = "#E2A02C", Average = "#0565A6", Active = "#009469"),
   dissimilarity = "lcs",
   cluster_method = "ward.D2",
   positive_states = "Active",
@@ -116,7 +124,8 @@ The mixture models keep each observation's posterior probabilities, accept
 evaluation to the usual one: `fit_indices()` returns latents' criteria, and
 `plot(evaluate(fit), type = "enumeration")` or `type = "diagnostics"` draws
 latents' plots. A model fitted directly with `latents` can be passed as
-`engine`. See `vignette("engines")`.
+`engine`. See the
+[Engines article](https://sonsoles.me/vasstra/articles/engines.html).
 
 ## Interactive app
 

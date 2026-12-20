@@ -1,0 +1,178 @@
+---
+title: "The four explicit steps"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{The four explicit steps}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5,
+  dpi = 120,
+  message = TRUE,
+  warning = TRUE
+)
+options(digits = 2)
+library(VaSSTra)
+data("engagement", package = "VaSSTra")
+```
+
+`vasstra()` runs the whole workflow in one call, but that call is a thin
+wrapper over four functions, one per stage of the method, and each is exported
+and runs on its own:
+
+1. `states()` turns the **variables** into **states**.
+2. `sequences()` arranges each subject's states into a **sequence**.
+3. `trajectories()` groups similar sequences into **trajectories**.
+4. `describe()` turns the trajectories into a tidy description.
+
+Run them explicitly when you want the intermediate objects, when you want to
+inspect or swap a method between stages, or when you already hold states from
+another tool and want to enter the pipeline partway.
+
+The four were called `step1_states()`, `step2_sequences()`,
+`step3_trajectories()` and `step4_describe()` before VaSSTra 0.5.0. Those names
+still call the renamed functions unchanged, so existing scripts keep working,
+but they will be removed in the next release: see `?"vasstra-former-names"`.
+
+## The whole pipeline
+
+Each step takes the previous step's result as its first argument, so the four
+chain directly. Every step also fills in the same automated defaults
+`vasstra()` uses and reports each decision as it makes it:
+
+```{r pipeline, eval = FALSE}
+state_fit        <- states(engagement,
+                           labels = c("Disengaged", "Average", "Active"))
+sequence_fit     <- sequences(state_fit)
+trajectory_fit   <- trajectories(sequence_fit, n_trajectories = 3)
+description      <- describe(trajectory_fit,
+                             positive_states = "Active",
+                             negative_states = "Disengaged")
+```
+
+Because the first argument is always the previous result, the native pipe
+reads the same way:
+
+```{r pipe, eval = FALSE}
+description <- engagement |>
+  states(labels = c("Disengaged", "Average", "Active")) |>
+  sequences() |>
+  trajectories(n_trajectories = 3) |>
+  describe(positive_states = "Active", negative_states = "Disengaged")
+```
+
+The sections below run the same four steps one at a time, inspecting each
+result.
+
+## Step 1: states from variables
+
+`states()` groups the observations (one subject at one time point, described by
+several indicators) into a small set of states. It detects the subject, time,
+and indicator roles, standardizes the indicators, and selects the number of
+states unless labels or a count fix it. Here three labels fix and name three
+states.
+
+```{r step1}
+state_fit <- states(engagement, labels = c("Disengaged", "Average", "Active"))
+state_fit
+```
+
+The result supports the full range of state views (see the
+[Plot review article](https://sonsoles.me/vasstra/articles/plot-review.html)),
+and `as.data.frame()` returns the per-observation states:
+
+```{r step1-plot, fig.height = 4.5}
+plot(state_fit, type = "profile")
+```
+
+```{r step1-data}
+head(as.data.frame(state_fit))
+```
+
+The states come from a latent profile model, the default `engine`, which is why
+the print shows a log-likelihood, a BIC, and a relative entropy. Its covariance
+structure is searched for too, which is the second decision in the output
+above; naming one in `lpa_model` skips that search. Another latents engine
+(`"lca"`, `"multilpa"`, `"multilca"`, `"lta"`), a model you fitted yourself,
+or a hard-clustering engine such as `engine = "kmeans"` can estimate the
+states instead; the
+[Engines article](https://sonsoles.me/vasstra/articles/engines.html) covers
+the choices and the diagnostics each one adds.
+
+## Step 2: sequences from states
+
+`sequences()` reshapes the per-observation states into one aligned sequence per
+subject, the object every sequence and trajectory plot is built on.
+
+```{r step2, fig.height = 5.5}
+sequence_fit <- sequences(state_fit)
+plot(sequence_fit)
+```
+
+This is also the **entry point when states come from elsewhere**. Pass a data
+frame whose rows carry a categorical state column (from latent class analysis,
+a hand-coded scheme, or any other source); the state column is detected
+automatically, or named with `state`:
+
+```{r step2-entry, eval = FALSE}
+sequence_fit <- sequences(
+  my_data,
+  id = "student", time = "week", state = "state"
+)
+```
+
+## Step 3: trajectories from sequences
+
+`trajectories()` measures how similar the sequences are (a `dissimilarity`) and
+groups the resulting distances (a clustering `method`), selecting the number of
+groups unless you fix it. The
+[Clustering algorithms article](https://sonsoles.me/vasstra/articles/clustering-algorithms.html)
+covers the choices; the chapter analysis uses LCS distance with Ward linkage.
+
+```{r step3, fig.height = 5.5}
+trajectory_fit <- trajectories(sequence_fit,
+                               dissimilarity = "lcs", method = "ward.D2")
+plot(trajectory_fit, type = "index")
+```
+
+## Step 4: describe the trajectories
+
+`describe()` summarises each trajectory. Declaring `positive_states` and
+`negative_states` adds the time-weighted exposure indices (integrative
+potential and negative exposure), which read as where a student is heading
+rather than where they have been. `summary()` returns one row per trajectory:
+
+```{r step4}
+description <- describe(trajectory_fit,
+                        positive_states = "Active",
+                        negative_states = "Disengaged")
+summary(description)
+```
+
+`data.frame()` returns the per-subject indices for downstream modelling
+(trajectory membership, state counts and transitions, entropy, complexity,
+volatility, and both exposure indices):
+
+```{r step4-tables}
+head(data.frame(description))
+```
+
+## When to run the steps explicitly
+
+- **Intermediate results**: inspect or plot a stage before moving on, for
+  example comparing state counts or relabeling groups.
+- **A method mid-pipeline**: change the state engine or the dissimilarity
+  without redoing the rest by hand.
+- **Entering partway**: start at `sequences()` when the states already exist.
+- **Transparency**: each decision is reported by the step that makes it.
+
+For the one-call equivalent and the arguments shared across the steps, see
+`vignette("get-started")`; `vasstra()` runs exactly this pipeline.

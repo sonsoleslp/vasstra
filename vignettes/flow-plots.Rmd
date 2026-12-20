@@ -69,6 +69,7 @@ data("engagement", package = "VaSSTra")
 fit <- vasstra(
   engagement,
   state_labels = c("Disengaged", "Average", "Active"),
+  lpa_model = "EEI",
   dissimilarity = "lcs",
   cluster_method = "ward.D2",
   trajectory_labels = c(
@@ -154,8 +155,8 @@ Colouring by first state makes early position followable to the end: the
 green lines beginning in Active stay largely within the lower band, while
 the orange lines that begin in Average are the ones ranging across the
 full height of the figure. This is the visual counterpart of the trajectory
-description's mobility columns: the Average-heavy group records 2.38
-transitions per student against 1.78 and 1.83 for the two extreme groups,
+description's mobility columns: the Average-heavy group records 2.4
+transitions per student against 1.8 for each of the two extreme groups,
 and here that difference is the visible fanning of the orange lines.
 
 With 142 students the lines would overplot, so `flow_plot()` bundles them
@@ -185,7 +186,7 @@ flow_plot(fit, group = "Mostly average", type = "individual")
 The label survives the check: the group is overwhelmingly a single orange
 band, with orange threads of excursions into a modest Disengaged block and
 a small Active block that never takes hold. Its mean within-trajectory distance is the
-largest of the three (5.17 against 3.99 and 3.16), and this is what that
+largest of the three (5.2 against 4.0 and 3.2), and this is what that
 looseness looks like: one journey with the most frequent small departures
 from it, rather than a mixture of different journeys.
 

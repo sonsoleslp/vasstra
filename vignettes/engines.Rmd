@@ -47,7 +47,7 @@ its own mean on every indicator, and the engagement data's metadata names
 the eight course-standardized indicators.
 
 ```{r lpa}
-states <- states(engagement, n_states = 3,
+states <- states(engagement, n_states = 3, lpa_model = "EEI",
                  labels = c("Disengaged", "Average", "Active"))
 states
 ```
@@ -83,18 +83,38 @@ by_mix <- vasstra(
   n_states = 3,
   n_trajectories = 3,
   state_labels = c("Disengaged", "Average", "Active"),
+  trajectory_labels = c("Mostly active", "Mostly average", "Mostly disengaged"),
   n_start = 10L
 )
 by_mix
 as.data.frame(by_mix, unit = "trajectory")
 ```
 
-`average_posterior` is how surely the model places the students of each
-trajectory. The silhouette is reported on the Hamming distance as a
+The trajectories are named here rather than left as `Trajectory 1` to
+`Trajectory 3`. These classes differ in how often their students are in each
+state, so a level name fits: 83%, 82% and 77% of each class's observations
+fall in the state it is named after. Name them after inspecting a fit, or
+rename afterwards with `set_labels()`. `average_posterior` is how surely
+the model places the students of each trajectory. The silhouette is reported on the Hamming distance as a
 yardstick that can be compared with the clustering methods.
 
 With `"lta"`, the classes differ in how students move between states:
-each class has its own transition probabilities.
+each class has its own transition probabilities. That changes what the
+trajectory names should say. These classes are not levels of engagement, so
+they are named for the movement that separates them, which the
+`transitions` column above shows: *Movers* average 2.2 transitions per
+student, against 1.4 and 1.3 for *Steady average* and *Steady extremes*.
+Only 7% of the students in *Movers* never change state at all, against 36%
+and 42% in the other two. *Steady extremes* holds the students who
+stay where they start at either end, 26 whose usual state is Disengaged
+together with 12 whose sequence is Active throughout, which is why a name
+like "mostly disengaged" would misread it.
+
+Three classes are asked for here so that this model and `by_mix` can be
+compared like for like below. Left to choose, this one would take two: its
+BIC is 19355.2 at two classes against 19373.4 at three. *Steady extremes* is
+what the third class costs, a group held together by staying put rather than
+by a level of engagement.
 
 ```{r lta}
 by_movement <- vasstra(
@@ -103,9 +123,11 @@ by_movement <- vasstra(
   n_states = 3,
   n_trajectories = 3,
   state_labels = c("Disengaged", "Average", "Active"),
+  trajectory_labels = c("Movers", "Steady average", "Steady extremes"),
   n_start = 10L
 )
 by_movement
+as.data.frame(by_movement, unit = "trajectory")
 ```
 
 `multilpa` is the special case of `lta` in which a student's state does not
@@ -121,6 +143,35 @@ The model without transitions has the lower BIC, narrowly (19368.68
 against 19373.37), while AIC and SABIC prefer the transition model. By BIC,
 these trajectories are more about which states the students occupy than
 the order in which they pass through them.
+
+## The model's own sequence view
+
+A two-level model assigns every student to a class and every observation to
+a state, so latents can draw the sequences itself: one row per student, one
+block per class. `type = "sequences"` passes that view through
+(`latents::plot_sequences()`, a ggplot) with this fit's state names, state
+order, palette and trajectory names on it, so it reads like the rest of the
+analysis rather than like a separate model report.
+
+```{r model-sequences, fig.height = 6.5, eval = requireNamespace("ggplot2", quietly = TRUE)}
+plot(by_movement, which = "states", type = "sequences")
+```
+
+The names are worth a word. latents numbers its profiles and classes as it
+fitted them, while VaSSTra orders the states from the lowest profile to the
+highest and names the trajectories after the sequences they group, so the
+two numberings are a permutation of each other. The view above is drawn
+through that mapping: each block carries the trajectory it really is, and
+each colour the state it really is.
+
+The single-level engines estimate no classes, and `lpa()` and `lca()` take
+no subject at all, so this view asks for a two-level engine and says so when
+it does not get one. The view to reach for there is
+`plot(fit$trajectories, type = "index")`, which draws the same idea from
+VaSSTra's own sequences, one panel per trajectory, for a fit from any
+engine. On a default fit clustered with LCS and Ward it separates the levels
+more cleanly than the three latent transition classes above do; see
+`vignette("plot-review")`.
 
 ## Evaluating a model engine
 

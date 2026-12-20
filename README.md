@@ -49,8 +49,11 @@ and similar sequences are grouped into trajectories.</figcaption>
 ## Installation
 
 ``` r
+install.packages("VaSSTra")
+
+# The development version:
 # install.packages("pak")
-pak::pak("sonsoleslp/vasstra")
+# pak::pak("sonsoleslp/vasstra")
 ```
 
 ## One call
@@ -64,25 +67,33 @@ library(VaSSTra)
 data("engagement", package = "VaSSTra")
 
 vasstra(engagement)
-#> Selected n_states = 5 (lpa, bic = 19008.229); see `diagnostics$selection`.
-#> Selected n_trajectories = 3 (hamming + pam, silhouette = 0.231); see `diagnostics$selection`.
+#> Selected n_states = 3, lpa_model = "VEE" (lpa, bic = 15819.430); see `diagnostics$selection`.
+#> Registered S3 methods overwritten by 'Nestimate':
+#>   method            from       
+#>   plot.net_mlvar    idiographic
+#>   print.net_mlvar   idiographic
+#>   summary.net_mlvar idiographic
+#> Selected n_trajectories = 2 (hamming + pam, silhouette = 0.349); see `diagnostics$selection`.
 #> VaSSTra Analysis
-#>   142 subjects | 8 times | 5 states | 3 trajectories
-#>   hamming + pam | silhouette 0.231
+#>   142 subjects | 8 times | 3 states | 2 trajectories
+#>   hamming + pam | silhouette 0.349
+#>   report_methods() for the pipeline and every decision behind it
 ```
 
 States are estimated by latent profile analysis, fitted with `latents`,
 by default; `engine` switches to another mixture model or to k-means,
 PAM, or hierarchical clustering. Automatic selection compares 2 through
-6 candidates. Here it settles on five states. Naming the states fixes
-the count instead, and naming any other decision takes it over. This is
-the fit the figure below is drawn from:
+6 candidates and, unless `lpa_model` names one, every mclust covariance
+structure. Here it settles on three states under the `"VEE"` structure.
+Naming the states fixes the count instead, and naming any other decision
+takes it over. This is the fit the figure below is drawn from:
 
 ``` r
 fit <- vasstra(
   engagement,
   state_labels  = c("Disengaged", "Average", "Active"),
-  state_colors  = c(Disengaged = "#D55E00", Average = "#0072B2", Active = "#009E73"),
+  # The palette of the method figure above: amber, blue, green.
+  state_colors  = c(Disengaged = "#E2A02C", Average = "#0565A6", Active = "#009469"),
   dissimilarity = "lcs",
   cluster_method = "ward.D2",
   positive_states = "Active",
@@ -121,7 +132,8 @@ accept `indicator_missing = "fiml"` instead of imputation, and add
 `latents`’ own evaluation to the usual one: `fit_indices()` returns
 latents’ criteria, and `plot(evaluate(fit), type = "enumeration")` or
 `type = "diagnostics"` draws latents’ plots. A model fitted directly
-with `latents` can be passed as `engine`. See `vignette("engines")`.
+with `latents` can be passed as `engine`. See the [Engines
+article](https://sonsoles.me/vasstra/articles/engines.html).
 
 ## Interactive app
 

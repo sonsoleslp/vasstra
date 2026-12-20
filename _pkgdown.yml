@@ -3,11 +3,20 @@ url: https://sonsoles.me/vasstra/
 template:
   bootstrap: 5
   bootswatch: litera
+  light-switch: true
+  bslib:
+    primary: "#0565A6"
+    link-color: "#0565A6"
+
+figures:
+  # ragg writes the state palette as it is set; the quartz PNG device
+  # colour-manages it and darkens every fill.
+  dev: ragg::agg_png
 
 navbar:
   structure:
     left:  [intro, reference, articles, news]
-    right: [search, github]
+    right: [search, lightswitch, github]
 
 reference:
 - title: Complete workflow
@@ -52,6 +61,11 @@ reference:
   - transition_centrality
   - flow_plot
 
+- title: Reporting the pipeline
+  desc: Read back what an analysis did and why.
+  contents:
+  - report_methods
+
 - title: Labels and tidy output
   desc: Rename groups after inspection and extract tidy tables.
   contents:
@@ -78,6 +92,7 @@ articles:
   contents:
   - get-started
   - vasstra-tutorial
+  - explicit-steps
   - engines
   - flow-plots
   - plot-review

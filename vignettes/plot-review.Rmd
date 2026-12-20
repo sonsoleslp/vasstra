@@ -43,7 +43,7 @@ the estimation methods.
 Every figure below is drawn from one fit, and to keep the gallery about the
 plots rather than the tuning, that fit is the fully automatic default:
 `vasstra(engagement)` detects the roles, selects the number of states and
-trajectories, and fits them. It settles on five states and three
+trajectories, and fits them. It settles on three states and two
 trajectories here, drawn from the lowest to the highest profile on the default palette.
 Naming, reordering, and recolouring are shown in *Palette and state order*
 below; they change how a plot reads, not which plot each call draws.
@@ -136,7 +136,7 @@ fit_styled <- vasstra(
   engagement,
   state_labels = c("Disengaged", "Average", "Active"),
   state_order  = c("Active", "Average", "Disengaged"),
-  state_colors = c(Disengaged = "#D55E00", Average = "#0072B2", Active = "#009E73")
+  state_colors = c(Disengaged = "#E2A02C", Average = "#0565A6", Active = "#009469")
 )
 plot(fit_styled, type = "distribution")
 ```
@@ -202,9 +202,9 @@ The states are a latent profile model fitted with latents, so the
 evaluation also carries latents' own plots of the state step: the
 information criteria across the compared numbers of profiles here (and,
 with `type = "diagnostics"`, the classification diagnostics of the fitted
-model). The ring marks the lowest criterion, at six profiles, which
-VaSSTra does not select because one of its profiles holds under 5 percent
-of the observations; the fitted model is the five-profile solution.
+model). The ring marks the lowest criterion, at three profiles, which is
+the fitted model here; four profiles and more are not eligible, because a
+profile would hold under 5 percent of the observations.
 
 ```{r evaluation-latents, fig.height = 4}
 plot(evaluate(fit), type = "enumeration")

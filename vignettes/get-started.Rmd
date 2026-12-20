@@ -45,8 +45,7 @@ for data with different column names:
 fit <- vasstra(
   engagement,
   id   = "user_id",            # one row per subject and time point
-  time = "sequence_position",  # the ordering column
-  state_labels = c("Disengaged", "Average", "Active")
+  time = "sequence_position"   # the ordering column
 )
 ```
 
@@ -54,16 +53,15 @@ fit <- vasstra(
 `id` or `time` become the indicators (columns ending in `"_z"` are preferred
 when present, so a mix of raw and standardized columns picks the
 standardized set; on `engagement` the attached metadata names that same
-set). Name them to fit a specific subset. Here
-we keep only the three activity-volume indicators:
+set). Name them when you want a particular subset, as here, where only the
+three activity-volume indicators are kept:
 
 ```{r variables}
 fit <- vasstra(
   engagement,
   id        = "user_id",
   time      = "sequence_position",
-  variables = c("session_count_z", "total_duration_z", "active_days_z"),
-  state_labels = c("Disengaged", "Average", "Active")
+  variables = c("session_count_z", "total_duration_z", "active_days_z")
 )
 ```
 
@@ -80,32 +78,52 @@ column (the analysis then starts at `sequences()`).
 `vasstra()` detects the subject, time, and indicator roles from the attached
 role metadata (or common column names), compares two through six states and
 trajectories, and fits the recommended counts. Every automated decision is
-reported as it is made and recorded inside the fit. Here three state labels
-fix three states; omit them and the state count is selected too.
+reported as it is made and recorded inside the fit, so the whole analysis is
+one call with no arguments:
 
 ```{r one-call}
-fit <- vasstra(engagement, state_labels = c("Disengaged", "Average", "Active"))
+fit <- vasstra(engagement)
 fit
 ```
 
+Unnamed states are called `State 1` to `State k` in increasing order of their
+indicator profile, so `State 1` is the least active profile here and
+`State 3` the most; `set_labels()` renames them after inspection, and
+`state_labels` names them in the call.
 
-Name any decision to take it over; automation only fills what you omit.
-Labels are the shortest way to fix a count (three labels mean three
-states), and a candidate vector such as `n_states = 2:4` compares exactly
-those counts and fits the recommended one. Two more arguments control how
-states display everywhere: `state_order` fixes the order states appear in
-across every plot, and `state_colors` sets a state palette that is stored on
-the fit and reused by every plot.
+That call made several decisions on your behalf, and the print above shows
+only their result. `report_methods()` reads the whole pipeline back: the
+roles, every option that applied, and each automated choice with the
+criterion and the value that settled it. It is the quickest way to write a
+methods section, or to check that an analysis did what you assumed.
+
+```{r report}
+report_methods(fit)
+```
+
+Every setting carries its basis in brackets: *set by the call*, *fixed by
+the labels* when naming groups settled a count, *selected by* a criterion
+with the value that settled it, or *the default*. `as.data.frame()` on the
+report returns the same decisions, one row each, for a methods table. The
+step functions report this way too, so an analysis run step by step can be
+read back from its `describe()` result.
+
+Name any decision to take it over; automation only fills what you omit. A
+candidate vector such as `n_states = 2:4` compares exactly those counts and
+fits the recommended one, and labels are the shortest way to fix a count,
+since three labels mean three groups. Two more arguments settle how the states
+display: `state_order` sets the order they read in, and `state_colors` sets
+their palette. Both are stored on the fit, so every plot, table and network
+follows them.
 
 ```{r explicit-call, eval = FALSE}
 fit <- vasstra(
   engagement,
-  state_labels = c("Disengaged", "Average", "Active"),
-  trajectory_labels = c("Mostly active", "Mostly average", "Mostly disengaged"),
+  trajectory_labels = c("Mostly average", "Mostly active"),
   dissimilarity = "lcs",
   cluster_method = "ward.D2",
-  positive_states = "Active",
-  negative_states = "Disengaged"
+  positive_states = "State 3",
+  negative_states = "State 1"
 )
 ```
 
@@ -117,7 +135,8 @@ tables; plotting draws the selection curve, per-cluster silhouette widths,
 and group sizes. Because the states here come from a latent profile model,
 the evaluation also carries latents' own comparison and classification
 diagnostics: `plot(evaluation, type = "enumeration")` and
-`type = "diagnostics"` draw them (see `vignette("engines")`).
+`type = "diagnostics"` draw them (see the
+[Engines article](https://sonsoles.me/vasstra/articles/engines.html)).
 
 ```{r evaluate}
 evaluation <- evaluate(fit)
@@ -160,49 +179,38 @@ some groups by name.
 ```{r set-labels}
 fit <- set_labels(
   fit,
-  trajectories = c("Mostly active", "Mostly average", "Mostly disengaged")
+  trajectories = c("Mostly average", "Mostly active")
 )
 summary(fit)
 ```
 
-The two exposure indices are empty here because this fit declared no
-`positive_states` or `negative_states`; the four-step version below does.
+The two exposure indices are `NaN` here because this fit declared no
+`positive_states` or `negative_states`; naming them in `vasstra()` fills
+both.
 
-## The same analysis in four explicit steps
+## Where to go next
 
-Each step accepts the result of the previous step and also runs alone with
-the same automated defaults. Use the steps when intermediate results are
-needed, or when states come from another method.
-
-```{r steps}
-states <- states(engagement,
-                 labels = c("Disengaged", "Average", "Active"))
-sequences <- sequences(states)
-trajectories <- trajectories(sequences, n_trajectories = 3)
-description <- describe(
-  trajectories,
-  positive_states = "Active",
-  negative_states = "Disengaged"
-)
-summary(description)
-```
-
-Existing states from any other source enter at step 2: pass a data frame
-whose state column is detected automatically (or named with the `state`
-argument). A model fitted with latents can instead be passed as `engine`;
-see `vignette("engines")`.
+`vasstra()` is a thin wrapper over four exported steps, `states()`,
+`sequences()`, `trajectories()` and `describe()`, and each one runs on its
+own with these same defaults. Run them explicitly when you want the
+intermediate objects, when you want to swap a method between stages, or when
+the states already exist and the analysis should start at `sequences()`:
+`vignette("explicit-steps")` works through all four. A model fitted with
+latents can be passed as `engine`; see the
+[Engines article](https://sonsoles.me/vasstra/articles/engines.html).
 
 ## State plots
 
-State results support profile, bar, heatmap, size, and per-variable plots without adding
-a plotting dependency, plus a combined overview.
+The fit keeps each step's object, so plotting `fit$states` draws the state
+views: profile, bar, heatmap, size and per-variable plots, plus a combined
+overview, none of which needs a plotting dependency.
 
 ```{r state-plots, fig.height = 6}
-plot(states, type = "all")
+plot(fit$states, type = "all")
 ```
 
 ```{r state-profile}
-plot(states, type = "profile")
+plot(fit$states, type = "profile")
 ```
 
 ## Sequence and trajectory plots
@@ -210,9 +218,9 @@ plot(states, type = "profile")
 Sequence index, distribution, and heatmap plots are rendered by Nestimate;
 flow and transition views use cograph:
 
-```{r sequence-plot}
-plot(trajectories, type = "index")
-plot(trajectories, type = "distribution")
+```{r sequence-plot, fig.width = 9, fig.height = 4.2}
+plot(fit$trajectories, type = "index")
+plot(fit$trajectories, type = "distribution")
 ```
 
 ## Compare candidates in full detail
@@ -233,8 +241,7 @@ plot(state_options, metric = "silhouette")
 chosen_states <- fit_state_choice(
   state_options,
   n_states = 3,
-  method = "kmeans",
-  labels = c("Disengaged", "Average", "Active")
+  method = "kmeans"
 )
 ```
 
@@ -262,11 +269,13 @@ plot(trajectory_options, metric = "silhouette")
 Recommendations are made within each distance-method pair because mean
 within-trajectory distances are only comparable within one dissimilarity.
 
-States default to latent profiles fitted with the `latents` package
-(`"EEI"`, tidyLPA model 1), which also supplies the other mixture-model
-engines (see `vignette("engines")`); base R supplies k-means and
-hierarchical clustering, `cluster` supplies PAM, CLARA, FANNY, and DIANA,
-and `Nestimate` supplies sequence distances, trajectory clustering, and
-plots. No `TraMineR` plotting path or dependency is required. See the
-[clustering algorithms article](https://sonsoles.me/vasstra/articles/clustering-algorithms.html)
-for the full list of state and trajectory methods.
+States default to latent profiles fitted with the `latents` package, under
+whichever covariance structure fits best, and `latents` supplies the other
+mixture-model engines too (see the
+[Engines article](https://sonsoles.me/vasstra/articles/engines.html)). Base R
+supplies k-means and hierarchical clustering, `cluster` supplies PAM, CLARA,
+FANNY and DIANA, and `Nestimate` supplies the sequence distances, the
+trajectory clustering and the sequence plots. No `TraMineR` dependency is
+required. The
+[Clustering algorithms article](https://sonsoles.me/vasstra/articles/clustering-algorithms.html)
+lists every state and trajectory method.

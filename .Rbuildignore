@@ -20,3 +20,8 @@
 ^vignettes/clustering-algorithms\.Rmd$
 ^vignettes/standardization\.Rmd$
 ^vignettes/images$
+^cran-comments\.md$
+^vignettes/engines\.Rmd$
+^vignettes/flow-plots\.Rmd$
+^vignettes/vasstra-tutorial\.Rmd$
+^dev$
