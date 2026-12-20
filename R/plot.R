@@ -5,11 +5,17 @@
 #'   size plots; heatmaps use a value-based sequential or diverging palette.
 #' @param main Optional plot title. A type-specific title is used by default.
 #' @param type One of `"profile"` (default), `"heatmap"`, `"bars"`,
-#'   `"sizes"`, `"variables"`, or `"all"` for a two-by-two overview of the
-#'   first four. `"variables"` draws grouped boxplots of the clustering
-#'   indicators, one panel per time point and one box per state within each
-#'   indicator, so it shows whether each indicator keeps separating the states
-#'   at every point rather than only on average.
+#'   `"sizes"`, `"variables"`, `"all"` for a two-by-two overview of the
+#'   first four, or `"sequences"`. `"variables"` draws grouped boxplots of the
+#'   clustering indicators, one panel per time point and one box per state
+#'   within each indicator, so it shows whether each indicator keeps
+#'   separating the states at every point rather than only on average.
+#'   `"sequences"` is latents' own sequence view ([latents::plot_sequences()],
+#'   a ggplot), one row per subject and one block per trajectory, drawn with
+#'   this fit's state names, state order, palette and trajectory names. It
+#'   needs a two-level engine, because `lpa()` and `lca()` take no subject;
+#'   [plot.vasstra_sequences()] draws VaSSTra's own sequence views for any
+#'   engine.
 #' @param scale Show state profiles on the `"standardized"` (default) or
 #'   `"original"` indicator scale. Ignored by `type = "sizes"` and
 #'   `type = "variables"` (the latter always uses the scale the states were
@@ -39,12 +45,24 @@ plot.vasstra_states <- function(
     colors = NULL,
     main = NULL,
     ...,
-    type = c("profile", "heatmap", "bars", "sizes", "variables", "all"),
+    type = c("profile", "heatmap", "bars", "sizes", "variables", "all",
+             "sequences"),
     scale = c("standardized", "original"),
     by_time = TRUE) {
   stopifnot(inherits(x, "vasstra_states"))
   dots <- list(...)
   type <- match.arg(type)
+  if (identical(type, "sequences")) {
+    # latents draws this one; VaSSTra supplies the names, order and palette.
+    return(.vasstra_latents_sequence_plot(
+      x,
+      colors = colors,
+      trajectory_labels = dots$trajectory_labels,
+      cell_labels = if (is.null(dots$cell_labels)) TRUE else dots$cell_labels,
+      main = main,
+      subtitle = dots$subtitle
+    ))
+  }
   scale <- match.arg(scale)
   labels <- x$settings$labels
   # The rows the profile plots draw: indicators, and categories of the
@@ -974,7 +992,8 @@ plot.vasstra_trajectory_choices <- function(
 #'
 #' @examples
 #' data("engagement", package = "VaSSTra")
-#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3, n_start = 5L)
+#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+#'                lpa_model = "EEI", n_start = 5L)
 #' plot(fit$sequences)
 #' plot(fit$sequences, type = "distribution")
 #' @export
@@ -1077,7 +1096,8 @@ plot.vasstra_sequences <- function(
 #'
 #' @examples
 #' data("engagement", package = "VaSSTra")
-#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3, n_start = 5L)
+#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+#'                lpa_model = "EEI", n_start = 5L)
 #' plot(fit$trajectories)
 #' plot(fit$trajectories, type = "distribution")
 #' \donttest{
@@ -1458,7 +1478,8 @@ plot.vasstra_trajectories <- function(
 #'
 #' @examples
 #' data("engagement", package = "VaSSTra")
-#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3, n_start = 5L)
+#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+#'                lpa_model = "EEI", n_start = 5L)
 #' evaluation <- evaluate(fit$trajectories)
 #' plot(evaluation)
 #' plot(evaluation, type = "silhouette")
@@ -1541,8 +1562,11 @@ plot.vasstra_evaluation <- function(
 #'
 #' @examples
 #' data("engagement", package = "VaSSTra")
-#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3, n_start = 5L)
-#' plot(evaluate(fit))
+#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+#'                lpa_model = "EEI", n_start = 5L)
+#' # A narrow candidate range keeps the example quick; the default compares
+#' # two through six.
+#' plot(evaluate(fit, n_states = 2:3, n_trajectories = 2:3))
 #' @export
 plot.vasstra_evaluations <- function(
     x,
@@ -1621,7 +1645,8 @@ plot.vasstra_evaluations <- function(
 #'
 #' @examples
 #' data("engagement", package = "VaSSTra")
-#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3, n_start = 5L)
+#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+#'                lpa_model = "EEI", n_start = 5L)
 #' plot(fit)
 #' plot(fit, which = "states", type = "profile")
 #' plot(fit, which = "sequences")
@@ -1644,7 +1669,15 @@ plot.vasstra <- function(
         call. = FALSE
       )
     }
-    return(plot(x$states, ...))
+    arguments <- list(...)
+    # The latents sequence view strips one block per trajectory, so name them
+    # as this fit names them.
+    if (identical(arguments$type, "sequences") &&
+        is.null(arguments$trajectory_labels)) {
+      arguments$trajectory_labels <-
+        .vasstra_class_trajectory_map(x$states, x$trajectories)
+    }
+    return(do.call(plot, c(list(x$states), arguments)))
   }
   if (which == "sequences") {
     return(plot(x$sequences, ...))

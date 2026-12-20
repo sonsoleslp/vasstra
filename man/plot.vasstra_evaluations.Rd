@@ -36,6 +36,9 @@ by a mixture-model engine also carries latents' own evaluation:
 }
 \examples{
 data("engagement", package = "VaSSTra")
-fit <- vasstra(engagement, n_states = 3, n_trajectories = 3, n_start = 5L)
-plot(evaluate(fit))
+fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+               lpa_model = "EEI", n_start = 5L)
+# A narrow candidate range keeps the example quick; the default compares
+# two through six.
+plot(evaluate(fit, n_states = 2:3, n_trajectories = 2:3))
 }

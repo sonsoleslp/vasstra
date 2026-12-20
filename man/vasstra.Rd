@@ -33,7 +33,7 @@ vasstra(
   n_start = 25L,
   seed = 123L,
   engine = NULL,
-  lpa_model = "EEI",
+  lpa_model = "auto",
   state_method = NULL
 )
 }
@@ -118,8 +118,9 @@ engine it defaults to \code{"model"}, the model's own trajectory classes.}
 method, or a fitted latents model.}
 
 \item{lpa_model}{Covariance structure of the numeric indicators for the
-model engines, as an mclust code. The default \code{"EEI"} is tidyLPA
-model 1.}
+model engines, as one or more of mclust's fourteen codes. The default
+\code{"auto"} compares all fourteen and keeps the best-fitting one; see
+\code{\link[=states]{states()}}.}
 
 \item{state_method}{Superseded by \code{engine}; still accepted.}
 }

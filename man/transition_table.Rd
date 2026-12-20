@@ -41,7 +41,8 @@ block per consecutive time pair, matching the alluvial \code{\link[=flow_plot]{f
 }
 \examples{
 data("engagement", package = "VaSSTra")
-fit <- vasstra(engagement, n_states = 3, n_trajectories = 3)
+fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+               lpa_model = "EEI", n_start = 5L)
 transition_table(fit)
 transition_table(fit, by_time = TRUE)
 }

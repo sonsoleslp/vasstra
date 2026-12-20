@@ -158,7 +158,23 @@
       label
     ), call. = FALSE)
   }
-  best <- recommended[order(-recommended$silhouette,
-                            recommended$candidate_id), , drop = FALSE][1L, ]
-  best
+  # Candidates recommended under one shared criterion are comparable on it:
+  # every covariance structure of a model engine is ranked by the same
+  # information criterion, so the best-fitting structure wins. A mixed set,
+  # a model engine against k-means say, has no common scale and falls back
+  # to separation.
+  criterion <- unique(recommended$recommendation_criterion)
+  comparable <- length(criterion) == 1L &&
+    criterion %in% names(recommended) &&
+    all(is.finite(recommended[[criterion]]))
+  if (!comparable) {
+    return(recommended[order(-recommended$silhouette,
+                             recommended$candidate_id), , drop = FALSE][1L, ])
+  }
+  score <- recommended[[criterion]]
+  if (identical(recommended$recommendation_direction[[1L]], "min")) {
+    score <- -score
+  }
+  recommended[order(-score, -recommended$silhouette,
+                    recommended$candidate_id), , drop = FALSE][1L, ]
 }

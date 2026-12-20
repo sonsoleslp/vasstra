@@ -29,7 +29,7 @@ display, such as \code{"lcs + ward.D2"}.}
 
 \item{show_legend}{Show the group and marker legends.}
 
-\item{...}{Additional arguments passed to \code{\link[graphics:plot.default]{graphics::plot()}}.}
+\item{...}{Additional arguments passed to \code{\link[graphics:plot]{graphics::plot()}}.}
 }
 \value{
 The tidy candidate data used in the plot, invisibly.

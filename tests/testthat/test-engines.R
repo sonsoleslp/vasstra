@@ -37,7 +37,7 @@ test_that("engine resolves names, the superseded method, and refuses clashes", {
 })
 
 test_that("the lpa engine is latents::lpa on the standardized indicators", {
-  states <- fit_states("lpa", n_states = 3)
+  states <- fit_states("lpa", n_states = 3, lpa_model = "EEI")
   frame <- states$standardized
   direct <- allow_failed_starts(latents::lpa(
     frame, engine_variables, n_profiles = 3, model = "EEI", n_starts = 10,
@@ -53,6 +53,78 @@ test_that("the lpa engine is latents::lpa on the standardized indicators", {
   expect_equal(states$diagnostics$awe, criteria$awe_individual,
                tolerance = 1e-10)
   expect_identical(states$settings$lpa_model, "EEI")
+})
+
+test_that("lpa_model = \"auto\" keeps the structure that fits best", {
+  searched <- fit_states("lpa", n_states = 3)
+  # The structure it keeps is a valid mclust code that fits at least as well
+  # as the former fixed default, whichever one that turns out to be.
+  expect_true(searched$settings$lpa_model %in% .vasstra_lpa_models())
+  fixed <- fit_states("lpa", n_states = 3, lpa_model = "EEI")
+  expect_lte(searched$diagnostics$bic, fixed$diagnostics$bic + 1e-6)
+  # Naming one structure skips the search and is reported as itself.
+  named <- fit_states("lpa", n_states = 3, lpa_model = "VVI")
+  expect_identical(named$settings$lpa_model, "VVI")
+  # The search reports its own decision, and only that one, when the count
+  # is fixed by the call.
+  expect_message(
+    allow_failed_starts(states(
+      make_vasstra_data(), id = "student", time = "course",
+      variables = engine_variables, n_states = 3, seed = 11L, n_start = 10L
+    )),
+    "Selected lpa_model"
+  )
+  expect_error(
+    states(make_vasstra_data(), id = "student", time = "course",
+           variables = engine_variables, lpa_model = c("auto", "EEI")),
+    "not both"
+  )
+  expect_error(
+    states(make_vasstra_data(), id = "student", time = "course",
+           variables = engine_variables, lpa_model = "ZZZ"),
+    "must be"
+  )
+})
+
+test_that("a shared criterion ranks candidates, a mixed one falls back", {
+  # Two structures recommended by BIC are comparable on it, so the lower BIC
+  # wins even when the other separates better.
+  recommended <- data.frame(
+    candidate_id = 1:2,
+    n_states = c(3L, 3L),
+    silhouette = c(0.9, 0.1),
+    bic = c(100, 10),
+    recommendation_criterion = c("bic", "bic"),
+    recommendation_direction = c("min", "min")
+  )
+  choices <- structure(
+    list(recommendations = recommended, candidates = recommended,
+         failures = recommended[0L, , drop = FALSE]),
+    class = c("vasstra_choices", "list")
+  )
+  expect_identical(.vasstra_auto_pick(choices, "state")$candidate_id, 2L)
+  # A model engine against a hard one has no common scale: separation decides.
+  mixed <- recommended
+  mixed$recommendation_criterion <- c("bic", "silhouette")
+  mixed$recommendation_direction <- c("min", "max")
+  choices$recommendations <- mixed
+  expect_identical(.vasstra_auto_pick(choices, "state")$candidate_id, 1L)
+})
+
+test_that("the searched structure is the one mclust selects", {
+  skip_if_not_installed("mclust")
+  # mclust searches the same fourteen structures by BIC, so its choice is the
+  # reference for the automatic search.
+  states <- fit_states("lpa", n_states = 3)
+  reference <- do.call(
+    mclust::Mclust,
+    list(
+      data = as.matrix(states$standardized[, engine_variables, drop = FALSE]),
+      G = 3, verbose = FALSE
+    ),
+    envir = asNamespace("mclust")
+  )
+  expect_identical(states$settings$lpa_model, reference$modelName)
 })
 
 test_that("the lpa engine reaches at least mclust's likelihood", {
@@ -280,8 +352,13 @@ test_that("evaluate keeps VaSSTra's panels for a model engine and adds latents'"
   expect_s3_class(evaluation, "vasstra_model_evaluation")
   expect_s3_class(evaluation$enumeration, "multilpa_enumeration")
   enumerated <- as.data.frame(evaluation, what = "enumeration")
-  expect_identical(enumerated,
-                   latents::get_results(evaluation$enumeration, "candidates"))
+  # The contents are latents' table unchanged. The comparison strips the
+  # class latents puts on its results, which it has added since: VaSSTra
+  # returns a plain data frame, and the claim is about the rows.
+  expect_identical(
+    enumerated,
+    as.data.frame(latents::get_results(evaluation$enumeration, "candidates"))
+  )
   expect_equal(
     enumerated$log_likelihood[enumerated$n_profiles == 3],
     states$model$log_likelihood,
@@ -289,8 +366,9 @@ test_that("evaluate keeps VaSSTra's panels for a model engine and adds latents'"
   )
   expect_identical(
     as.data.frame(evaluation, what = "classification"),
-    latents::get_results(latents::diagnostics(states$model, plots = FALSE),
-                         "classification")
+    as.data.frame(latents::get_results(
+      latents::diagnostics(states$model, plots = FALSE), "classification"
+    ))
   )
 
   kmeans_evaluation <- evaluate(fit_states("kmeans", n_states = 3),
@@ -361,4 +439,51 @@ test_that("order-only trajectories leave composition classes empty, with a warni
   recovered$truth <- truth$true_trajectory[match(recovered$student,
                                                  truth$student)]
   expect_true(same_partition(recovered$trajectory, recovered$truth))
+})
+
+test_that("the engine's profile numbering maps to VaSSTra's state order", {
+  states <- fit_states("lpa", n_states = 3, lpa_model = "EEI")
+  map <- .vasstra_profile_state_map(states)
+  expect_length(map, 3L)
+  # Keyed by the engine's own profile numbers, valued by VaSSTra's labels.
+  expect_setequal(names(map), as.character(states$model$vasstra_profile_order))
+  expect_setequal(unname(map), levels(as.data.frame(states)$state))
+  # Each engine profile must carry the state its own observations were given,
+  # which is what a positional mapping gets wrong whenever VaSSTra reorders.
+  posteriors <- .vasstra_fit_posteriors(states$model)
+  raw <- max.col(posteriors, ties.method = "first")
+  labels <- as.character(as.data.frame(states)$state)
+  for (profile in unique(raw)) {
+    expect_identical(
+      unname(map[as.character(profile)]),
+      names(sort(table(labels[raw == profile]), decreasing = TRUE))[[1L]]
+    )
+  }
+})
+
+test_that("latents' sequence view carries VaSSTra's names, order and palette", {
+  skip_if_not_installed("ggplot2")
+  fit <- allow_failed_starts(suppressMessages(vasstra(
+    make_vasstra_data(), id = "student", time = "course",
+    variables = engine_variables, engine = "lta",
+    n_states = 2, n_trajectories = 2,
+    state_labels = c("Low", "High"), n_start = 5L, seed = 11L
+  )))
+  plot <- plot(fit, which = "states", type = "sequences")
+  expect_s3_class(plot, "ggplot")
+  expect_true(all(grepl("^(Low|High) \\(", levels(plot$data$profile_label))))
+  # The strips carry trajectory names, and the model's class order is not
+  # assumed to be VaSSTra's.
+  expect_setequal(
+    levels(plot$data$class_label),
+    as.character(fit$trajectories$cluster_summary$trajectory)
+  )
+  map <- .vasstra_class_trajectory_map(fit$states, fit$trajectories)
+  expect_setequal(unname(map), as.character(unique(fit$trajectories$membership$trajectory)))
+  # A single-level engine has no subject, so the view is refused rather than
+  # drawn one observation per row.
+  expect_error(
+    plot(fit_states("lpa", n_states = 3, lpa_model = "EEI"), type = "sequences"),
+    "two-level engine"
+  )
 })

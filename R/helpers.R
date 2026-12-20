@@ -518,6 +518,36 @@
   )
 }
 
+# latents reports candidates whose best log likelihood came from a single
+# start. A reduced-start structure search expects that, and refits whichever
+# candidate it selects, so the note is suppressed while it runs.
+.vasstra_is_search_start_note <- function(condition) {
+  grepl("from one start only", conditionMessage(condition), fixed = TRUE)
+}
+
+# The covariance structure used when one is needed but none is searched for:
+# categorical-only engines ignore it, and the two-level engines already sweep
+# two count dimensions.
+.vasstra_default_lpa_model <- function() {
+  stopifnot(TRUE)
+  "EEI"
+}
+
+# The structures an automatic search compares. Every mclust code, so the
+# search spans both the diagonal family (indicators uncorrelated within a
+# state) and the full-covariance one (indicators correlated within a state).
+.vasstra_auto_lpa_models <- function() {
+  stopifnot(TRUE)
+  .vasstra_lpa_models()
+}
+
+# Starts used while comparing structures. The search only has to rank the
+# structures; the selected one is refitted with the full `n_start`.
+.vasstra_search_starts <- function(n_start) {
+  stopifnot(is.numeric(n_start), length(n_start) == 1L)
+  max(3L, as.integer(n_start) %/% 8L)
+}
+
 .vasstra_state_methods <- function() {
   stopifnot(TRUE)
   c(.vasstra_cluster_engines(), .vasstra_model_engines())
@@ -693,3 +723,23 @@
     negative_exposure = negative
   )
 }
+
+# One decided setting, as `report_methods()` reads it back: what the value
+# is, where it came from ("argument", "labels", "metadata", "detected",
+# "selected", "default", "model", "not applicable"), and, when the package
+# chose it by comparing candidates, the criterion and score behind it.
+.vasstra_decision <- function(value, source, criterion = NA_character_,
+                              score = NA_real_, detail = NA_character_) {
+  stopifnot(is.character(source), length(source) == 1L)
+  list(
+    value = if (is.null(value)) NA else value,
+    source = source,
+    criterion = as.character(criterion),
+    score = as.numeric(score),
+    detail = as.character(detail)
+  )
+}
+
+# The left value unless it is NULL. R 4.4 gained this; the package supports
+# 4.1, so it is defined here.
+`%||%` <- function(x, y) if (is.null(x)) y else x

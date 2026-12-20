@@ -9,7 +9,7 @@
   colors = NULL,
   main = NULL,
   ...,
-  type = c("profile", "heatmap", "bars", "sizes", "variables", "all"),
+  type = c("profile", "heatmap", "bars", "sizes", "variables", "all", "sequences"),
   scale = c("standardized", "original"),
   by_time = TRUE
 )
@@ -26,11 +26,17 @@ size plots; heatmaps use a value-based sequential or diverging palette.}
 \code{\link[graphics:image]{graphics::image()}}, \code{\link[graphics:barplot]{graphics::barplot()}}, or \code{\link[graphics:boxplot]{graphics::boxplot()}}.}
 
 \item{type}{One of \code{"profile"} (default), \code{"heatmap"}, \code{"bars"},
-\code{"sizes"}, \code{"variables"}, or \code{"all"} for a two-by-two overview of the
-first four. \code{"variables"} draws grouped boxplots of the clustering
-indicators, one panel per time point and one box per state within each
-indicator, so it shows whether each indicator keeps separating the states
-at every point rather than only on average.}
+\code{"sizes"}, \code{"variables"}, \code{"all"} for a two-by-two overview of the
+first four, or \code{"sequences"}. \code{"variables"} draws grouped boxplots of the
+clustering indicators, one panel per time point and one box per state
+within each indicator, so it shows whether each indicator keeps
+separating the states at every point rather than only on average.
+\code{"sequences"} is latents' own sequence view (\code{\link[latents:plot_sequences]{latents::plot_sequences()}},
+a ggplot), one row per subject and one block per trajectory, drawn with
+this fit's state names, state order, palette and trajectory names. It
+needs a two-level engine, because \code{lpa()} and \code{lca()} take no subject;
+\code{\link[=plot.vasstra_sequences]{plot.vasstra_sequences()}} draws VaSSTra's own sequence views for any
+engine.}
 
 \item{scale}{Show state profiles on the \code{"standardized"} (default) or
 \code{"original"} indicator scale. Ignored by \code{type = "sizes"} and

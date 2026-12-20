@@ -20,7 +20,7 @@ states(
   n_start = 25L,
   seed = 123L,
   engine = NULL,
-  lpa_model = "EEI",
+  lpa_model = "auto",
   n_trajectories = "auto",
   method = NULL
 )
@@ -97,8 +97,18 @@ fitted latents model, whose states are used as estimated. See
 the model engines by BIC.}
 
 \item{lpa_model}{Covariance structure of the numeric indicators for the
-model engines, as an mclust code. The default \code{"EEI"} corresponds to
-tidyLPA model 1: equal variances and zero covariances.}
+model engines, as one or more of mclust's fourteen codes. The default
+\code{"auto"} compares all fourteen and keeps the structure that fits best by
+the same criterion the state count is chosen with, so the indicators may
+come out correlated within a state rather than independent. The
+structures are ranked from a reduced number of starts and the selected
+candidate is then refitted with \code{n_start}, which costs about 1.6 times a
+single-structure selection on the bundled data; name one code, such as
+the former default
+\code{"EEI"} (tidyLPA model 1, equal variances and zero covariances), to skip
+the search, or several to search only those. Ignored where no covariance
+structure is estimated, and the two-level engines keep \code{"EEI"} because
+they already sweep two count dimensions.}
 
 \item{n_trajectories}{Number of trajectory classes, for the two-level
 engines only, which estimate them together with the states. Takes the

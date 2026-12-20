@@ -30,7 +30,8 @@ Convert a VaSSTra Analysis to a Tidy Table
 }
 \examples{
 data("engagement", package = "VaSSTra")
-fit <- vasstra(engagement, n_states = 3, n_trajectories = 3)
+fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+               lpa_model = "EEI", n_start = 5L)
 head(as.data.frame(fit))
 as.data.frame(fit, unit = "trajectory")
 }

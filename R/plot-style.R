@@ -259,3 +259,141 @@
   )
   invisible(clusters)
 }
+
+# Which state each of the model's profiles became, as a named character
+# vector indexed by the profile number. VaSSTra orders and names the states
+# itself, so the model's numbering is not the plotted order.
+.vasstra_profile_state_map <- function(x) {
+  stopifnot(inherits(x, "vasstra_states"))
+  assignments <- x$model$vasstra_assignments
+  profile_order <- x$model$vasstra_profile_order
+  labels <- as.data.frame(x)[[x$settings$state]]
+  if (is.null(assignments) || is.null(profile_order) ||
+      length(assignments) != length(labels)) {
+    return(NULL)
+  }
+  counts <- table(index = as.character(assignments), state = labels)
+  by_index <- stats::setNames(
+    colnames(counts)[max.col(counts, ties.method = "first")],
+    rownames(counts)
+  )
+  # `vasstra_assignments` counts in VaSSTra's state order; the engine numbers
+  # its profiles differently, and `vasstra_profile_order` is that mapping.
+  indices <- as.character(seq_along(profile_order))
+  if (!all(indices %in% names(by_index))) {
+    return(NULL)
+  }
+  stats::setNames(unname(by_index[indices]), as.character(profile_order))
+}
+
+# Which trajectory each of the model's group classes became, as a character
+# vector named by the class number. VaSSTra relabels the classes by their
+# modal-state signature (see `.vasstra_relabel_assignments()`), so the two
+# numberings are a permutation of one another, not the same order.
+.vasstra_class_trajectory_map <- function(states, trajectories) {
+  if (!inherits(states, "vasstra_states") ||
+      !inherits(trajectories, "vasstra_trajectories")) {
+    return(NULL)
+  }
+  membership <- trajectories$membership
+  # The membership frame is the subject column followed by `trajectory`; the
+  # trajectory settings do not repeat the id, so take it from the states.
+  id <- states$settings$id
+  if (is.null(membership) || is.null(membership$trajectory) ||
+      is.null(id) || !id %in% names(membership)) {
+    return(NULL)
+  }
+  classes <- tryCatch(
+    .vasstra_fit_trajectory_classes(states$model, membership[[id]])$classes,
+    error = function(condition) NULL
+  )
+  if (is.null(classes) || length(classes) != nrow(membership)) {
+    return(NULL)
+  }
+  counts <- table(class = as.character(classes),
+                  trajectory = as.character(membership$trajectory))
+  map <- stats::setNames(
+    colnames(counts)[max.col(counts, ties.method = "first")],
+    rownames(counts)
+  )
+  # Carry the fit's own trajectory order, so the blocks read in it.
+  attr(map, "order") <- levels(membership$trajectory)
+  map
+}
+
+# latents' own sequence view, restyled with VaSSTra's state names, state
+# order, palette and trajectory names. Only the two-level engines carry the
+# subject grouping it needs: `lpa()` and `lca()` take no `id`, so their rows
+# would each be one observation rather than one subject's sequence.
+.vasstra_latents_sequence_plot <- function(x, colors = NULL,
+                                           trajectory_labels = NULL,
+                                           cell_labels = TRUE,
+                                           main = NULL, subtitle = NULL) {
+  stopifnot(inherits(x, "vasstra_states"))
+  if (!requireNamespace("ggplot2", quietly = TRUE)) {
+    stop("`type = \"sequences\"` needs the ggplot2 package.", call. = FALSE)
+  }
+  if (!isTRUE(x$settings$engine %in% .vasstra_two_level_engines())) {
+    stop(
+      paste0(
+        "`type = \"sequences\"` draws latents' view, which needs a two-level ",
+        "engine (multilpa, multilca or lta) because the single-level models ",
+        "carry no subject. Use `plot(fit$sequences)` for VaSSTra's own ",
+        "sequence views."
+      ),
+      call. = FALSE
+    )
+  }
+  plot <- latents::plot_sequences(
+    x$model, cell_labels = cell_labels, main = main, subtitle = subtitle
+  )
+  map <- .vasstra_profile_state_map(x)
+  if (is.null(map)) {
+    return(plot)
+  }
+  frame <- as.data.frame(x)
+  states <- levels(frame[[x$settings$state]])
+  shares <- round(100 * prop.table(table(frame[[x$settings$state]])))
+  named <- stats::setNames(
+    sprintf("%s (%d%%)", states, as.integer(shares[states])), states
+  )
+  data <- plot$data
+  cell_state <- unname(map[as.character(data$profile)])
+  data$profile_label <- factor(
+    unname(named[cell_state]), levels = unname(named)
+  )
+  # The printed number is the model's profile; renumber it to the plotted
+  # state order so cells and legend agree.
+  if (!is.null(data$cell_text)) {
+    numbered <- !is.na(cell_state) & grepl("^[0-9]+$", data$cell_text)
+    data$cell_text[numbered] <-
+      as.character(match(cell_state[numbered], states))
+  }
+  if (!is.null(trajectory_labels) && !is.null(data$class_label)) {
+    # `trajectory_labels` is named by the model's class number, because
+    # VaSSTra's trajectory order is a permutation of the model's.
+    current <- levels(data$class_label)
+    numbers <- sub("^[^0-9]*([0-9]+).*$", "\\1", current)
+    renamed <- unname(trajectory_labels[numbers])
+    if (!anyNA(renamed) && !anyDuplicated(renamed)) {
+      levels(data$class_label) <- renamed
+      order <- attr(trajectory_labels, "order")
+      if (!is.null(order) && all(renamed %in% order)) {
+        data$class_label <- factor(
+          as.character(data$class_label),
+          levels = order[order %in% renamed]
+        )
+      }
+    }
+  }
+  plot$data <- data
+  palette <- .vasstra_resolve_palette(colors, x$state_colors, states)
+  plot$scales$scales <- Filter(
+    function(scale) !("fill" %in% scale$aesthetics), plot$scales$scales
+  )
+  plot +
+    ggplot2::scale_fill_manual(
+      values = stats::setNames(unname(palette), unname(named)), name = NULL
+    ) +
+    ggplot2::labs(x = x$settings$time)
+}

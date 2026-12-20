@@ -65,7 +65,8 @@ which is a different claim from attracting movement.
 }
 \examples{
 data("engagement", package = "VaSSTra")
-fit <- vasstra(engagement, n_states = 3, n_trajectories = 3)
+fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+               lpa_model = "EEI", n_start = 5L)
 transition_centrality(fit)
 transition_centrality(fit, weights = "count")
 }

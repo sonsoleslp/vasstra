@@ -537,7 +537,7 @@ ui <- fluidPage(
               "the suggested ", tags$code("cograph"), " package."
             )
           ),
-          plotOutput("fit_grid", height = "760px")
+          uiOutput("fit_grid_ui")
         ),
         tabPanel(
           "Transitions",
@@ -860,6 +860,22 @@ server <- function(input, output, session) {
     fit <- fit_rv()
     req(fit)
     plot(fit, type = input$trajectory_plot_type)
+  })
+
+  # One row per trajectory, so the panel grows with the number of rows
+  # instead of squeezing every trajectory into a fixed height.
+  .fit_grid_height <- function(fit) {
+    rows <- nrow(fit$trajectories$cluster_summary)
+    if (!is.numeric(rows) || length(rows) != 1L || !is.finite(rows)) {
+      rows <- 3L
+    }
+    max(320L, as.integer(round(240 * rows + 70)))
+  }
+
+  output$fit_grid_ui <- renderUI({
+    fit <- fit_rv()
+    req(fit)
+    plotOutput("fit_grid", height = paste0(.fit_grid_height(fit), "px"))
   })
 
   output$fit_grid <- renderPlot({

@@ -1,5 +1,62 @@
 # VaSSTra 0.5.0
 
+## Automatic covariance structure
+
+- `lpa_model` now defaults to `"auto"` in `states()` and `vasstra()`: the
+  model engines compare all fourteen mclust covariance structures and keep
+  the one that fits best by the criterion the state count is chosen with,
+  instead of always imposing the former `"EEI"` (tidyLPA model 1). Name a
+  code, or several, to narrow or skip the search. `state_choices()` takes
+  `"auto"` for the same comparison.
+- The structures are ranked from a reduced number of starts and the selected
+  candidate is refitted with the full `n_start`. On the bundled `engagement`
+  data a complete `vasstra()` call takes about 1.6 times as long as the same
+  call with one named structure.
+- Automatic selection now ranks candidates that share a criterion by that
+  criterion. Previously a model engine's structures were each recommended by
+  BIC and then compared with one another by silhouette, which mixed scales
+  and favoured separation over fit.
+- Together these change the default fit of the bundled `engagement` data
+  from four states under `"EEI"` (BIC 19362.05) to three states under
+  `"VEE"` (BIC 15819.43), and from three trajectories to two.
+  `mclust::Mclust()` selects the same structure and state count
+  independently.
+
+## Installation from CRAN
+
+- `latents` and `Nestimate` are taken from CRAN: the `Remotes:` field is
+  gone, and the declared minimums are the versions the package is tested
+  against, `latents (>= 1.1.9)` and `Nestimate (>= 1.2.0)`.
+
+## Reporting the pipeline
+
+- `report_methods()` prints the analysis as it ran: the data and roles, each
+  of the four steps with the options that applied, and every automated
+  decision with the basis for it. Each setting says where its value came
+  from, and a value the package chose by comparing candidates carries the
+  criterion and the score that chose it, so a fit can be described without
+  reading its settings back by hand. `as.data.frame()` on the result gives
+  one row per decision.
+- `report_methods()` also reads a step result from `states()`, `sequences()`,
+  `trajectories()` or `describe()`. A step reaches back through its source,
+  so a description reports the whole pipeline, and an earlier step reports
+  what has run and says which steps are still to come.
+- The steps record those decisions as they make them, in
+  `diagnostics$decisions`, and `vasstra()` keeps the call that produced the
+  fit, which is what separates a value the call named from one the package
+  resolved.
+
+## The model's own sequence view
+
+- `plot(fit, which = "states", type = "sequences")` draws latents' sequence
+  view ([latents::plot_sequences]) for a two-level engine: one row per
+  subject, one block per trajectory, carrying this fit's state names, state
+  order, palette and trajectory names. The engine numbers its profiles and
+  classes as it fitted them, and VaSSTra reorders both, so the view is drawn
+  through that mapping rather than by position.
+- `states()` records which profile of the engine each state came from, as
+  `model$vasstra_profile_order`.
+
 ## Plain step names
 
 - The four steps are now `states()`, `sequences()`, `trajectories()` and
@@ -19,9 +76,11 @@
   superseded by it and still accepted. See `vignette("engines")`.
 - The default latent profile analysis is now fitted with latents instead of
   mclust, from several random starts. On the engagement data it reaches a
-  higher log likelihood than mclust's single run (3 states: -9940.167
+  higher log likelihood than mclust's single run (3 states under `"EEI"`:
+  -9940.167
   against -9940.466), so the automatic selection can differ slightly;
-  `vasstra(engagement)` still selects 5 states and 3 trajectories.
+  `vasstra(engagement)` selects 3 states and 2 trajectories, as the
+  automatic covariance search above describes.
 - The two-level engines (`"multilpa"`, `"multilca"`, `"lta"`) estimate the
   states and the trajectory classes in one model. `trajectories()`
   takes the classes from the model (`method = "model"`, the default for
@@ -57,9 +116,8 @@
 - State profile plots draw a categorical indicator as one row per category,
   holding the share of each state's observations in it.
 - The Shiny app offers every engine.
-- `latents (>= 0.9.36)` is imported (installed from GitHub through
-  `Remotes:` until that version is on CRAN, which has 0.9.21); mclust moves
-  to Suggests and ggplot2 joins Suggests for latents' plots.
+- `latents` is imported; mclust moves to Suggests and ggplot2 joins Suggests
+  for latents' plots.
 
 # VaSSTra 0.4.0
 

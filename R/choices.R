@@ -22,7 +22,8 @@
 #'   [states()].
 #' @param lpa_model Optional covariance structures of the numeric indicators,
 #'   as mclust codes, evaluated for the model engines. `"EEI"` corresponds to
-#'   tidyLPA model 1.
+#'   tidyLPA model 1, and `"auto"` compares all fourteen, as the automatic
+#'   selection in [states()] does.
 #' @param lpa_criterion Criterion used only to mark recommendations among the
 #'   model engines: conventional `"bic"` (default) or `"aic"` (smaller is
 #'   better), `"silhouette"` (larger is better), or `"icl_native"` (larger is
@@ -114,13 +115,20 @@ state_choices <- function(
     )
   }
   n_states <- unique(as.integer(n_states))
+  if (is.null(lpa_model)) {
+    lpa_model <- "auto"
+  }
   if (!is.character(lpa_model) || length(lpa_model) == 0L ||
       anyNA(lpa_model) ||
-      any(!lpa_model %in% .vasstra_lpa_models())) {
+      any(!lpa_model %in% c("auto", .vasstra_lpa_models()))) {
     stop(sprintf(
-      "`lpa_model` must contain values from: %s.",
+      "`lpa_model` must be \"auto\" or values from: %s.",
       paste(.vasstra_lpa_models(), collapse = ", ")
     ), call. = FALSE)
+  }
+  # "auto" compares every structure, as the automatic selection does.
+  if (identical(lpa_model, "auto")) {
+    lpa_model <- .vasstra_auto_lpa_models()
   }
   lpa_model <- unique(lpa_model)
   constraints <- .vasstra_choice_constraints(

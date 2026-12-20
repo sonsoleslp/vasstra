@@ -92,8 +92,18 @@
 #'   *Engines*. The clustering engines are compared by average silhouette,
 #'   the model engines by BIC.
 #' @param lpa_model Covariance structure of the numeric indicators for the
-#'   model engines, as an mclust code. The default `"EEI"` corresponds to
-#'   tidyLPA model 1: equal variances and zero covariances.
+#'   model engines, as one or more of mclust's fourteen codes. The default
+#'   `"auto"` compares all fourteen and keeps the structure that fits best by
+#'   the same criterion the state count is chosen with, so the indicators may
+#'   come out correlated within a state rather than independent. The
+#'   structures are ranked from a reduced number of starts and the selected
+#'   candidate is then refitted with `n_start`, which costs about 1.6 times a
+#'   single-structure selection on the bundled data; name one code, such as
+#'   the former default
+#'   `"EEI"` (tidyLPA model 1, equal variances and zero covariances), to skip
+#'   the search, or several to search only those. Ignored where no covariance
+#'   structure is estimated, and the two-level engines keep `"EEI"` because
+#'   they already sweep two count dimensions.
 #' @param n_trajectories Number of trajectory classes, for the two-level
 #'   engines only, which estimate them together with the states. Takes the
 #'   same values as `n_states`; `"auto"` compares 2 through 6 jointly with
@@ -136,10 +146,17 @@ states <- function(
     n_start = 25L,
     seed = 123L,
     engine = NULL,
-    lpa_model = "EEI",
+    lpa_model = "auto",
     n_trajectories = "auto",
     method = NULL) {
   stopifnot(is.data.frame(data))
+  # Kept as given, so `report_methods()` can say which values the call set
+  # and which the package resolved.
+  engine_argument <- engine
+  lpa_model_argument <- lpa_model
+  standardize_argument <- standardize
+  missing_argument <- missing
+  labels_argument <- labels
   engine <- .vasstra_resolve_engine(engine, method)
   if (.vasstra_is_latents_fit(engine)) {
     return(.vasstra_states_from_fit(
@@ -181,12 +198,23 @@ states <- function(
       call. = FALSE
     )
   }
-  if (!is.character(lpa_model) || length(lpa_model) != 1L ||
-      is.na(lpa_model) || !lpa_model %in% .vasstra_lpa_models()) {
+  # `NULL` means "unset", as it does for `engine`, `standardize` and
+  # `missing`, so it resolves to the automatic search.
+  if (is.null(lpa_model)) {
+    lpa_model <- "auto"
+    lpa_model_argument <- "auto"
+  }
+  if (!is.character(lpa_model) || length(lpa_model) == 0L ||
+      anyNA(lpa_model) ||
+      !all(lpa_model %in% c("auto", .vasstra_lpa_models()))) {
     stop(sprintf(
-      "`lpa_model` must be one of: %s.",
+      "`lpa_model` must be \"auto\" or values from: %s.",
       paste(.vasstra_lpa_models(), collapse = ", ")
     ), call. = FALSE)
+  }
+  if (length(lpa_model) > 1L && "auto" %in% lpa_model) {
+    stop("`lpa_model` is either \"auto\" or named structures, not both.",
+         call. = FALSE)
   }
   roles <- .vasstra_validate_roles(data, id, time)
   id <- roles$id
@@ -210,14 +238,49 @@ states <- function(
       state
     ), call. = FALSE)
   }
+  # How each decision was reached, for `report_methods()`.
+  decisions <- list(
+    engine = .vasstra_decision(
+      engine,
+      if (is.null(engine_argument) && is.null(method)) "default" else "argument"
+    )
+  )
+  # "auto" compares the covariance structures and keeps the best-fitting
+  # one. A structure is only estimated for continuous indicators, and the
+  # two-level engines already sweep two count dimensions, so both resolve to
+  # the single default instead of a search.
+  searchable <- model_engine &&
+    !engine %in% .vasstra_two_level_engines() &&
+    any(vapply(data[variables], is.numeric, logical(1L))) &&
+    !engine %in% .vasstra_categorical_engines()
+  candidate_models <- if (!identical(lpa_model, "auto")) {
+    unique(lpa_model)
+  } else if (searchable) {
+    .vasstra_auto_lpa_models()
+  } else {
+    .vasstra_default_lpa_model()
+  }
+  lpa_model <- candidate_models[[1L]]
+  searching_models <- length(candidate_models) > 1L
+  lpa_model_requested <- !identical(lpa_model_argument, "auto")
+  if (!model_engine || is.na(lpa_model)) {
+    decisions$lpa_model <- .vasstra_decision(NA_character_, "not applicable")
+  } else if (lpa_model_requested) {
+    decisions$lpa_model <- .vasstra_decision(lpa_model, "argument")
+  } else if (!searchable) {
+    decisions$lpa_model <- .vasstra_decision(lpa_model, "default")
+  }
   selection <- NULL
   selected_fit <- NULL
   if (.vasstra_is_auto(n_states) && !is.null(labels)) {
     n_states <- length(labels)
+    decisions$n_states <- .vasstra_decision(n_states, "labels")
     message(sprintf(
       "Using n_states = %d to match the supplied labels.",
       n_states
     ))
+  } else if (!.vasstra_is_auto(n_states) && length(n_states) == 1L) {
+    decisions$n_states <- .vasstra_decision(n_states, "argument")
   }
   candidate_counts <- if (.vasstra_is_auto(n_states)) {
     .vasstra_auto_range(nrow(data))
@@ -235,8 +298,16 @@ states <- function(
   } else {
     NULL
   }
-  if (!is.null(candidate_counts) || !is.null(trajectory_counts)) {
-    sweep <- state_choices(
+  compared_counts <- !is.null(candidate_counts) || !is.null(trajectory_counts)
+  if (compared_counts || searching_models) {
+    # Ranking the structures only needs enough starts to tell them apart;
+    # the selected candidate is refitted below with the full `n_start`.
+    sweep_starts <- if (searching_models) {
+      .vasstra_search_starts(n_start)
+    } else {
+      n_start
+    }
+    sweep_call <- function() state_choices(
       data = data,
       id = id,
       time = time,
@@ -250,44 +321,95 @@ states <- function(
         trajectory_counts
       },
       method = engine,
-      lpa_model = lpa_model,
+      lpa_model = candidate_models,
       standardize = standardize,
       missing = missing,
       time_levels = time_levels,
-      n_start = n_start,
+      n_start = sweep_starts,
       seed = seed,
       minimum_proportion = 0.05
     )
+    # A reduced-start search reports single-start optima for candidates it
+    # discards; the selected one is refitted with every start below, so the
+    # warning would only be noise here.
+    sweep <- if (searching_models) {
+      withCallingHandlers(
+        sweep_call(),
+        warning = function(condition) {
+          if (.vasstra_is_search_start_note(condition)) {
+            invokeRestart("muffleWarning")
+          }
+        },
+        message = function(condition) {
+          if (.vasstra_is_search_start_note(condition)) {
+            invokeRestart("muffleMessage")
+          }
+        }
+      )
+    } else {
+      sweep_call()
+    }
     best <- .vasstra_auto_pick(sweep, "state")
     n_states <- best$n_states[[1L]]
     if (two_level) {
       n_trajectories <- best$n_trajectories[[1L]]
     }
-    # A model engine's chosen candidate is used as latents fitted it.
-    if (model_engine) {
+    if (model_engine && !is.na(best$lpa_model[[1L]])) {
+      lpa_model <- best$lpa_model[[1L]]
+      if (searching_models) {
+        decisions$lpa_model <- .vasstra_decision(
+          lpa_model, "selected", best$recommendation_criterion[[1L]],
+          best[[best$recommendation_criterion[[1L]]]][[1L]],
+          sprintf("compared %d structures", length(candidate_models))
+        )
+      }
+    }
+    # A model engine's chosen candidate is used as latents fitted it, unless
+    # the structures were ranked from a reduced-start search: the winner is
+    # then refitted below with the full `n_start`.
+    if (model_engine && !searching_models) {
       selected_fit <- .vasstra_enumerated_fit(
         sweep$enumerations[[paste(engine, best$lpa_model[[1L]], sep = ":")]],
         n_states,
         if (two_level) n_trajectories else NA_integer_
       )
     }
-    message(sprintf(
-      "Selected n_states = %d%s (%s, %s = %.3f); see `diagnostics$selection`.",
-      n_states,
-      if (two_level) sprintf(", n_trajectories = %d", n_trajectories) else "",
-      engine,
-      best$recommendation_criterion[[1L]],
-      best[[best$recommendation_criterion[[1L]]]][[1L]]
-    ))
-    selection <- list(
-      candidate = best,
-      candidates = sweep$candidates,
-      enumeration = if (model_engine) {
-        sweep$enumerations[[paste(engine, best$lpa_model[[1L]], sep = ":")]]
-      } else {
-        NULL
-      }
-    )
+    if (compared_counts) {
+      message(sprintf(
+        "Selected n_states = %d%s%s (%s, %s = %.3f); see `diagnostics$selection`.",
+        n_states,
+        if (two_level) sprintf(", n_trajectories = %d", n_trajectories) else "",
+        if (searching_models) sprintf(", lpa_model = \"%s\"", lpa_model) else "",
+        engine,
+        best$recommendation_criterion[[1L]],
+        best[[best$recommendation_criterion[[1L]]]][[1L]]
+      ))
+      decisions$n_states <- .vasstra_decision(
+        n_states, "selected", best$recommendation_criterion[[1L]],
+        best[[best$recommendation_criterion[[1L]]]][[1L]],
+        sprintf("compared %s", paste(range(candidate_counts), collapse = " to "))
+      )
+      selection <- list(
+        candidate = best,
+        candidates = sweep$candidates,
+        enumeration = if (model_engine) {
+          sweep$enumerations[[paste(engine, best$lpa_model[[1L]], sep = ":")]]
+        } else {
+          NULL
+        }
+      )
+    } else {
+      # Only the covariance structures were compared, at a count the call
+      # fixed, so the comparison is reported but not stored as a count
+      # selection.
+      message(sprintf(
+        "Selected lpa_model = \"%s\" (%s, %s = %.3f).",
+        lpa_model,
+        engine,
+        best$recommendation_criterion[[1L]],
+        best[[best$recommendation_criterion[[1L]]]][[1L]]
+      ))
+    }
   }
   if (!is.numeric(n_states) || length(n_states) != 1L ||
       !is.finite(n_states) || n_states != floor(n_states) ||
@@ -459,7 +581,24 @@ states <- function(
       },
       n_missing = sum(missing_counts),
       zero_variance_indicators = numeric_set[constant_indicators],
-      selection = selection
+      selection = selection,
+      decisions = c(
+        decisions,
+        list(
+          standardize = .vasstra_decision(
+            standardize,
+            if (is.null(standardize_argument)) "default" else "argument"
+          ),
+          missing = .vasstra_decision(
+            missing,
+            if (is.null(missing_argument)) "default" else "argument"
+          ),
+          labels = .vasstra_decision(
+            paste(labels, collapse = ", "),
+            if (is.null(labels_argument)) "default" else "argument"
+          )
+        )
+      )
     )
   )
 }
@@ -555,7 +694,24 @@ states <- function(
       missing_imputed = 0L,
       n_missing = sum(is.na(data[variables])),
       zero_variance_indicators = character(0L),
-      selection = NULL
+      selection = NULL,
+      decisions = list(
+        engine = .vasstra_decision(engine, "argument",
+                                   detail = "a model fitted outside VaSSTra"),
+        n_states = .vasstra_decision(as.integer(fit$n_profiles), "model"),
+        lpa_model = .vasstra_decision(
+          if (length(fit$continuous) > 0L) {
+            as.character(fit$covariance_structure)
+          } else {
+            NA_character_
+          },
+          "model"
+        ),
+        labels = .vasstra_decision(
+          paste(labels, collapse = ", "),
+          if (is.null(labels)) "default" else "argument"
+        )
+      )
     )
   )
 }
@@ -634,6 +790,10 @@ states <- function(
     profiles$category <- NULL
   }
   model$vasstra_assignments <- assignments
+  # Which raw profile of the engine each VaSSTra state came from. Views drawn
+  # by the engine itself, such as latents' sequence plot, number the profiles
+  # as the engine fitted them, not in VaSSTra's low-to-high order.
+  model$vasstra_profile_order <- old_order
   model$vasstra_centers <- empirical_centers[old_order, , drop = FALSE]
   if (identical(engine, "kmeans")) {
     model$cluster <- assignments
@@ -720,6 +880,7 @@ states <- function(
           n_missing = diagnostics$n_missing,
           state_sizes = state_sizes,
           zero_variance_indicators = diagnostics$zero_variance_indicators,
+          decisions = diagnostics$decisions,
           silhouette = silhouette,
           total_withinss = if (identical(engine, "kmeans")) {
             as.numeric(model$tot.withinss)

@@ -30,7 +30,7 @@ A model engine's evaluation is drawn like any other: the selection curve,
 per-group silhouette widths, and group sizes (\code{\link[=plot.vasstra_evaluation]{plot.vasstra_evaluation()}},
 the default). It also carries latents' own evaluation, drawn by latents:
 \code{type = "enumeration"} plots the information criteria across the compared
-counts (\code{\link[latents:latents-plots]{latents::plot_enumeration()}}, or the criterion plot of a latent
+counts (\code{\link[latents:plot_enumeration]{latents::plot_enumeration()}}, or the criterion plot of a latent
 transition grid), and \code{type = "diagnostics"} the fitted model's
 classification diagnostics (\code{\link[latents:diagnostics]{latents::diagnostics()}}). The latents plots
 need the suggested ggplot2 package.

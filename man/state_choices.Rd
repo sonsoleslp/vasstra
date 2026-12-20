@@ -48,7 +48,8 @@ compared over every combination of states and trajectories. \code{NULL}
 
 \item{lpa_model}{Optional covariance structures of the numeric indicators,
 as mclust codes, evaluated for the model engines. \code{"EEI"} corresponds to
-tidyLPA model 1.}
+tidyLPA model 1, and \code{"auto"} compares all fourteen, as the automatic
+selection in \code{\link[=states]{states()}} does.}
 
 \item{lpa_criterion}{Criterion used only to mark recommendations among the
 model engines: conventional \code{"bic"} (default) or \code{"aic"} (smaller is

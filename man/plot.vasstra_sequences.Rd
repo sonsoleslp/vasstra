@@ -43,7 +43,8 @@ Delegates sequence index, distribution, and heatmap rendering to
 }
 \examples{
 data("engagement", package = "VaSSTra")
-fit <- vasstra(engagement, n_states = 3, n_trajectories = 3, n_start = 5L)
+fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+               lpa_model = "EEI", n_start = 5L)
 plot(fit$sequences)
 plot(fit$sequences, type = "distribution")
 }

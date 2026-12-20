@@ -34,8 +34,8 @@ Imports:
     cluster,
     graphics,
     grDevices,
-    latents (>= 0.9.36),
-    Nestimate (>= 0.8.0),
+    latents (>= 1.1.9),
+    Nestimate (>= 1.2.0),
     stats,
     utils
 Suggests:
@@ -48,9 +48,6 @@ Suggests:
     rmarkdown,
     shiny,
     testthat (>= 3.0.0)
-Remotes:
-    mohsaqr/latents
 Config/testthat/edition: 3
 VignetteBuilder: knitr
-Config/roxygen2/version: 8.0.0
-RoxygenNote: 7.3.3
+Config/roxygen2/version: 8.1.2

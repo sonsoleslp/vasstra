@@ -23,7 +23,7 @@
 #'
 #' @examples
 #' data("engagement", package = "VaSSTra")
-#' fit <- vasstra(engagement, n_states = 3)
+#' fit <- vasstra(engagement, n_states = 3, lpa_model = "EEI", n_start = 5L)
 #' state_descriptives(fit)
 #' state_descriptives(fit, scale = "original")
 #' state_descriptives(fit, by_time = TRUE)

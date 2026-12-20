@@ -38,7 +38,8 @@ adds latents' own plots; see \code{\link[=plot.vasstra_model_evaluation]{plot.va
 }
 \examples{
 data("engagement", package = "VaSSTra")
-fit <- vasstra(engagement, n_states = 3, n_trajectories = 3, n_start = 5L)
+fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+               lpa_model = "EEI", n_start = 5L)
 evaluation <- evaluate(fit$trajectories)
 plot(evaluation)
 plot(evaluation, type = "silhouette")

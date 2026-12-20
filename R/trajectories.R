@@ -103,12 +103,29 @@ trajectories <- function(
     )
   }
   selection <- NULL
+  # How each decision was reached, for `report_methods()`.
+  decisions <- list(
+    dissimilarity = .vasstra_decision(
+      dissimilarity, if (clustering_requested) "argument" else "default"
+    ),
+    method = .vasstra_decision(
+      method, if (clustering_requested) "argument" else "default"
+    ),
+    labels = .vasstra_decision(
+      paste(labels, collapse = ", "),
+      if (is.null(labels)) "default" else "argument"
+    )
+  )
   if (.vasstra_is_auto(n_trajectories) && !is.null(labels)) {
     n_trajectories <- length(labels)
+    decisions$n_trajectories <- .vasstra_decision(n_trajectories, "labels")
     message(sprintf(
       "Using n_trajectories = %d to match the supplied labels.",
       n_trajectories
     ))
+  } else if (!.vasstra_is_auto(n_trajectories) &&
+             length(n_trajectories) == 1L) {
+    decisions$n_trajectories <- .vasstra_decision(n_trajectories, "argument")
   }
   candidate_counts <- if (.vasstra_is_auto(n_trajectories)) {
     .vasstra_auto_range(nrow(data$data))
@@ -128,6 +145,10 @@ trajectories <- function(
     )
     best <- .vasstra_auto_pick(sweep, "trajectory")
     n_trajectories <- best$n_trajectories[[1L]]
+    decisions$n_trajectories <- .vasstra_decision(
+      n_trajectories, "selected", "silhouette", best$silhouette[[1L]],
+      sprintf("compared %s", paste(range(candidate_counts), collapse = " to "))
+    )
     message(sprintf(
       paste0(
         "Selected n_trajectories = %d (%s + %s, silhouette = %.3f); ",
@@ -232,7 +253,8 @@ trajectories <- function(
       backend = resolved_backend,
       seed = as.integer(seed)
     ),
-    selection = selection
+    selection = selection,
+    extra_diagnostics = list(decisions = decisions)
   )
 }
 

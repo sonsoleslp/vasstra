@@ -100,6 +100,17 @@ evaluate <- function(x, ...) {
       stored <- stored[stored$n_trajectories == settings$n_trajectories, ,
                        drop = FALSE]
     }
+    # The stored comparison may span covariance structures as well as counts.
+    # An evaluation is about the count, so it reads the fitted structure's
+    # candidates; the full structure comparison stays in
+    # `diagnostics$selection$candidates`.
+    if (!is.null(stored$lpa_model) && !is.na(settings$lpa_model) &&
+        any(!is.na(stored$lpa_model) &
+            stored$lpa_model == settings$lpa_model)) {
+      stored <- stored[!is.na(stored$lpa_model) &
+                         stored$lpa_model == settings$lpa_model, ,
+                       drop = FALSE]
+    }
     stored
   } else {
     counts <- if (is.null(n_states)) {
@@ -130,6 +141,13 @@ evaluate <- function(x, ...) {
   }
   candidates$best <- candidates$is_recommended
   candidates$fitted <- candidates$n_states == settings$n_states
+  # A comparison that spans covariance structures holds one row per
+  # structure at each count; only the fitted structure's row is the fit.
+  if (!is.null(candidates$lpa_model) && !is.na(settings$lpa_model)) {
+    candidates$fitted <- candidates$fitted &
+      !is.na(candidates$lpa_model) &
+      candidates$lpa_model == settings$lpa_model
+  }
   if (two_level) {
     candidates$fitted <- candidates$fitted &
       candidates$n_trajectories == settings$n_trajectories

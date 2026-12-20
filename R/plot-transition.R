@@ -35,7 +35,8 @@
 #'
 #' @examples
 #' data("engagement", package = "VaSSTra")
-#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3)
+#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+#'                lpa_model = "EEI", n_start = 5L)
 #' transition_centrality(fit)
 #' transition_centrality(fit, weights = "count")
 #' @export
@@ -111,7 +112,8 @@ transition_centrality.vasstra <- function(x, ...) {
 #'
 #' @examples
 #' data("engagement", package = "VaSSTra")
-#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3)
+#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+#'                lpa_model = "EEI", n_start = 5L)
 #' transition_table(fit)
 #' transition_table(fit, by_time = TRUE)
 #' @export
@@ -214,7 +216,8 @@ transition_table.vasstra <- function(x, ...) {
 #' \donttest{
 #' if (requireNamespace("cograph", quietly = TRUE)) {
 #'   data("engagement", package = "VaSSTra")
-#'   fit <- vasstra(engagement, n_states = 3, n_trajectories = 3)
+#'   fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+#'                  lpa_model = "EEI", n_start = 5L)
 #'   transition_plot(fit)
 #'   transition_plot(fit, weights = "count", size = "OutStrength")
 #'   transition_plot(fit, sequences = TRUE)

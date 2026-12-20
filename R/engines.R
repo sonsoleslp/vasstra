@@ -421,7 +421,22 @@
         entropy$relative_entropy[entropy$level == "groups"][[1L]]
       ),
       log_likelihood = as.numeric(fit$log_likelihood),
-      bic = as.numeric(fit$bic)
+      bic = as.numeric(fit$bic),
+      decisions = list(
+        n_trajectories = .vasstra_decision(
+          fitted_count, "model",
+          detail = sprintf("with the states, in one %s model",
+                           states$settings$engine)
+        ),
+        dissimilarity = .vasstra_decision(
+          "hamming", "not applicable", detail = "reported as a yardstick"
+        ),
+        method = .vasstra_decision("model", "model"),
+        labels = .vasstra_decision(
+          paste(labels, collapse = ", "),
+          if (is.null(labels)) "default" else "argument"
+        )
+      )
     )
   )
 }

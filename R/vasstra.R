@@ -72,8 +72,9 @@
 #'   (default), `"lca"`, `"multilpa"`, `"multilca"`, `"lta"`, a clustering
 #'   method, or a fitted latents model.
 #' @param lpa_model Covariance structure of the numeric indicators for the
-#'   model engines, as an mclust code. The default `"EEI"` is tidyLPA
-#'   model 1.
+#'   model engines, as one or more of mclust's fourteen codes. The default
+#'   `"auto"` compares all fourteen and keeps the best-fitting one; see
+#'   [states()].
 #' @param state_method Superseded by `engine`; still accepted.
 #'
 #' @return A `vasstra` object containing all four fitted step objects.
@@ -138,9 +139,10 @@ vasstra <- function(
     n_start = 25L,
     seed = 123L,
     engine = NULL,
-    lpa_model = "EEI",
+    lpa_model = "auto",
     state_method = NULL) {
   stopifnot(is.data.frame(data))
+  this_call <- match.call()
   clustering_requested <- !missing(cluster_method) || !missing(dissimilarity)
   engine <- .vasstra_resolve_engine(engine, state_method, "state_method")
   supplied_fit <- .vasstra_is_latents_fit(engine)
@@ -312,7 +314,10 @@ vasstra <- function(
         },
         dissimilarity = dissimilarity,
         cluster_method = cluster_method,
-        seed = as.integer(seed)
+        seed = as.integer(seed),
+        # Which arguments the call actually named: the steps cannot tell,
+        # because `vasstra()` passes every one of them on.
+        call = this_call
       ),
       diagnostics = list(
         n_subjects = sequences$diagnostics$n_subjects,
@@ -353,6 +358,8 @@ print.vasstra <- function(x, ...) {
       x$diagnostics$silhouette
     ))
   }
+  # The counts above say what was fitted, not how any of it was decided.
+  cat("  report_methods() for the pipeline and every decision behind it\n")
   invisible(x)
 }
 
@@ -374,7 +381,8 @@ summary.vasstra <- function(object, ...) {
 #'
 #' @examples
 #' data("engagement", package = "VaSSTra")
-#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3)
+#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+#'                lpa_model = "EEI", n_start = 5L)
 #' head(as.data.frame(fit))
 #' as.data.frame(fit, unit = "trajectory")
 #' @export
