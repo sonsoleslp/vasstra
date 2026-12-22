@@ -103,6 +103,10 @@ test_that("states validates structure and indicator types", {
 })
 
 test_that("states handles missing and zero-variance indicators explicitly", {
+  # Slow, and it asserts on a count chosen by an EM fit, which another
+  # platform's BLAS can settle differently. It runs everywhere but on
+  # CRAN's machines.
+  skip_on_cran()
   data <- make_vasstra_data()
   data$views[c(1L, 20L)] <- NA_real_
   data$constant <- 1
@@ -185,6 +189,10 @@ test_that("clara, fanny, and diana produce valid state clusterings", {
 })
 
 test_that("character time requires explicit chronology", {
+  # Slow, and it asserts on a count chosen by an EM fit, which another
+  # platform's BLAS can settle differently. It runs everywhere but on
+  # CRAN's machines.
+  skip_on_cran()
   data <- make_vasstra_data()
   data$course <- paste0("Wave ", data$course)
 

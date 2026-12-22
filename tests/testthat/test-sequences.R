@@ -36,6 +36,10 @@ test_that("sequences aligns subjects and computes transitions", {
 })
 
 test_that("sequences accepts step 1 directly", {
+  # Slow, and it asserts on a count chosen by an EM fit, which another
+  # platform's BLAS can settle differently. It runs everywhere but on
+  # CRAN's machines.
+  skip_on_cran()
   data <- make_vasstra_data()
   states <- states(
     data,

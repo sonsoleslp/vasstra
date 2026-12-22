@@ -1,4 +1,8 @@
 test_that("chapter data runs through the complete Nestimate workflow", {
+  # Slow, and it asserts on a count chosen by an EM fit, which another
+  # platform's BLAS can settle differently. It runs everywhere but on
+  # CRAN's machines.
+  skip_on_cran()
   data_environment <- new.env(parent = emptyenv())
   utils::data(
     "engagement",

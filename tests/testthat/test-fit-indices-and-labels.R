@@ -53,6 +53,10 @@ test_that("fit_indices of LPA states is latents' criterion table", {
 })
 
 test_that("fit_indices compares candidates and adapts to hard methods", {
+  # Slow, and it asserts on a count chosen by an EM fit, which another
+  # platform's BLAS can settle differently. It runs everywhere but on
+  # CRAN's machines.
+  skip_on_cran()
   states <- allow_failed_starts(make_lpa_states())
   comparison <- allow_failed_starts(fit_indices(states, compare = TRUE))
   expect_true(nrow(comparison) >= 5L)

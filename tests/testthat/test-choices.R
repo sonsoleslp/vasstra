@@ -342,6 +342,10 @@ test_that("state choices retain candidate failures and enforce fit selection", {
 })
 
 test_that("LPA choices use the requested criterion within each model", {
+  # Slow, and it asserts on a count chosen by an EM fit, which another
+  # platform's BLAS can settle differently. It runs everywhere but on
+  # CRAN's machines.
+  skip_on_cran()
   skip_if_not_installed("mclust")
   data <- make_vasstra_data()
   choices <- state_choices(

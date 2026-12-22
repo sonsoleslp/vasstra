@@ -17,6 +17,13 @@ knitr::opts_chunk$set(
   fig.height = 5,
   dpi = 120
 )
+
+# Nestimate and cograph announce the S3 methods they register when they
+# first load. Loading them here keeps that notice out of the chunks below.
+suppressMessages(suppressWarnings({
+  requireNamespace("Nestimate", quietly = TRUE)
+  requireNamespace("cograph", quietly = TRUE)
+}))
 ```
 
 Longitudinal engagement data have a structural problem: eight indicators

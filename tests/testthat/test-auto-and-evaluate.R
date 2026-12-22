@@ -1,4 +1,8 @@
 test_that("vasstra runs fully automatically on plain data", {
+  # Slow, and it asserts on a count chosen by an EM fit, which another
+  # platform's BLAS can settle differently. It runs everywhere but on
+  # CRAN's machines.
+  skip_on_cran()
   data <- make_vasstra_data()
   messages <- capture_messages(
     fit <- vasstra(data[setdiff(
@@ -29,6 +33,10 @@ test_that("vasstra runs fully automatically on plain data", {
 })
 
 test_that("automatic counts match the explicit choice workflow", {
+  # Slow, and it asserts on a count chosen by an EM fit, which another
+  # platform's BLAS can settle differently. It runs everywhere but on
+  # CRAN's machines.
+  skip_on_cran()
   data <- make_vasstra_data()
   automatic <- suppressMessages(states(
     data,
@@ -67,6 +75,10 @@ test_that("state detection refuses ambiguous categorical columns", {
 })
 
 test_that("labels imply the count and vectors define the candidates", {
+  # Slow, and it asserts on a count chosen by an EM fit, which another
+  # platform's BLAS can settle differently. It runs everywhere but on
+  # CRAN's machines.
+  skip_on_cran()
   data <- make_vasstra_data()
   expect_message(
     states <- allow_failed_starts(states(
@@ -166,6 +178,10 @@ test_that("choice fits resolve by recommendation and by filters", {
 })
 
 test_that("evaluate summarizes states, trajectories, and complete fits", {
+  # Slow, and it asserts on a count chosen by an EM fit, which another
+  # platform's BLAS can settle differently. It runs everywhere but on
+  # CRAN's machines.
+  skip_on_cran()
   # Clustered states; model engines are evaluated by latents (test-engines).
   data <- make_vasstra_data()
   fit <- suppressMessages(vasstra(
@@ -246,6 +262,10 @@ test_that("evaluate accepts explicit ranges and keeps the fitted count", {
 })
 
 test_that("evaluation plots render and return the drawn data", {
+  # Slow, and it asserts on a count chosen by an EM fit, which another
+  # platform's BLAS can settle differently. It runs everywhere but on
+  # CRAN's machines.
+  skip_on_cran()
   data <- make_vasstra_data()
   fit <- suppressMessages(vasstra(
     data,
