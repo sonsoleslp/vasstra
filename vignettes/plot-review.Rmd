@@ -161,15 +161,15 @@ plot(fit, which = "sequences", type = "index")
 
 ## Trajectories: distribution, index, heatmap
 
-```{r trajectories-distribution}
+```{r trajectories-distribution, fig.width = 9, fig.height = 4.5}
 plot(fit, type = "distribution")
 ```
 
-```{r trajectories-index}
+```{r trajectories-index, fig.width = 9, fig.height = 4.5}
 plot(fit, type = "index")
 ```
 
-```{r trajectories-heatmap}
+```{r trajectories-heatmap, fig.width = 9, fig.height = 4.5}
 plot(fit, type = "heatmap")
 ```
 

@@ -743,3 +743,13 @@
 # The left value unless it is NULL. R 4.4 gained this; the package supports
 # 4.1, so it is defined here.
 `%||%` <- function(x, y) if (is.null(x)) y else x
+
+# The states that actually occur in a sequence grid, in the order given.
+# Keeps every state when none would be left, so an empty grid still draws.
+.vasstra_observed_states <- function(sequence_data, states) {
+  stopifnot(is.data.frame(sequence_data), is.character(states))
+  observed <- unique(unlist(lapply(sequence_data, as.character),
+                            use.names = FALSE))
+  present <- states[states %in% observed]
+  if (length(present) == 0L) states else present
+}

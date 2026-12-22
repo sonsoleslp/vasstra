@@ -181,6 +181,12 @@ flow_plot.vasstra <- function(x, ...) {
     stop("`colors` must contain one color per state.", call. = FALSE)
   }
   colors <- stats::setNames(as.character(colors), states)
+  # A state nobody visits would be labelled on a node of zero height, which
+  # reads as a missing colour rather than an empty state. Restricting to one
+  # trajectory is where this shows: a group defined by staying disengaged
+  # never reaches the active state at all.
+  states <- .vasstra_observed_states(sequence_data, states)
+  colors <- colors[states]
   color_by <- .vasstra_flow_color_by(color_by, type)
   # Factor levels drive node order; without them cograph orders states
   # alphabetically and loses the substantive low-to-high reading.

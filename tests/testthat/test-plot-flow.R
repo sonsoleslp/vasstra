@@ -110,3 +110,39 @@ test_that("flow plots reject inputs with too few time points", {
   # Two time points is the documented minimum, so this must succeed.
   expect_s3_class(flow_plot(sequences), "ggplot")
 })
+
+test_that("a flow plot drops states that never occur in what it draws", {
+  grid <- data.frame(
+    t1 = c("low", "mid", "low"),
+    t2 = c("mid", "mid", "low"),
+    stringsAsFactors = FALSE
+  )
+  states <- c("low", "mid", "high")
+  # "high" is never visited, so labelling it would caption a node of zero
+  # height, which reads as a missing colour rather than an empty state.
+  expect_identical(.vasstra_observed_states(grid, states), c("low", "mid"))
+  # Order is the state order, not the order of appearance.
+  expect_identical(
+    .vasstra_observed_states(data.frame(t1 = "high", t2 = "low"), states),
+    c("low", "high")
+  )
+  # Nothing observed at all still draws, rather than erroring.
+  expect_identical(
+    .vasstra_observed_states(data.frame(t1 = NA_character_), states), states
+  )
+})
+
+test_that("restricting a flow plot to one trajectory keeps the right states", {
+  skip_if_not_installed("cograph")
+  fit <- allow_failed_starts(suppressMessages(vasstra(
+    make_vasstra_data(), id = "student", time = "course",
+    variables = c("views", "sessions", "duration"), n_states = 3,
+    lpa_model = "EEI", n_trajectories = 3
+  )))
+  labels <- levels(fit$trajectories$membership$trajectory)
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  for (label in labels) {
+    expect_silent(flow_plot(fit, group = label))
+  }
+})
