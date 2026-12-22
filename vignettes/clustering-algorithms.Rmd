@@ -45,7 +45,7 @@ article explains the algorithms VaSSTra offers for each, when to reach
 for them, and how the automated selection chooses.
 
 
-![](images/clustering-algorithms.svg)
+![The two clustering problems VaSSTra solves. Step 1 groups multivariate observations into states, by a latent profile model or by partitioning or hierarchical clustering; the two-level engines fit the states and the trajectories in one model. Step 3 groups whole sequences, first by a dissimilarity between them and then by clustering those distances.](images/clustering-algorithms.svg)
 
 
 # States: from indicators to profiles
