@@ -62,7 +62,7 @@ data <- expand.grid(student = 1:12, course = 1:3)
 level <- rep(c(2, 8, 16), length.out = nrow(data))
 data$views <- level + rnorm(nrow(data), sd = 0.4)
 data$duration <- level * 3 + rnorm(nrow(data), sd = 0.4)
-states <- states(data, n_states = 3)
+states <- states(data, n_states = 3, lpa_model = "EEI", n_start = 5L)
 fit_indices(states)
 fit_indices(states, compare = TRUE)
 }

@@ -46,6 +46,7 @@ repeated in common package calls.
 \examples{
 data(engagement)
 str(engagement)
-states <- states(engagement, n_states = 3)
+states <- states(engagement, n_states = 3, lpa_model = "EEI",
+                  n_start = 5L)
 }
 \keyword{datasets}

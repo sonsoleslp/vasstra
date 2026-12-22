@@ -33,7 +33,8 @@
 #'
 #' @examples
 #' data("engagement", package = "VaSSTra")
-#' states <- states(engagement, n_states = 3)
+#' states <- states(engagement, n_states = 3, lpa_model = "EEI",
+#'                   n_start = 5L)
 #' plot(states)
 #' plot(states, type = "sizes")
 #' plot(states, type = "variables")
@@ -634,7 +635,8 @@ plot.vasstra_state_choices <- function(
 #'
 #' @examples
 #' data("engagement", package = "VaSSTra")
-#' sequences <- sequences(states(engagement, n_states = 3))
+#' sequences <- sequences(states(engagement, n_states = 3,
+#'                                lpa_model = "EEI", n_start = 5L))
 #' options <- trajectory_choices(sequences, n_trajectories = 2:4)
 #' plot(options)
 #' @export
@@ -1561,12 +1563,16 @@ plot.vasstra_evaluation <- function(
 #'   list named by step).
 #'
 #' @examples
-#' data("engagement", package = "VaSSTra")
-#' fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+#' # `evaluate()` refits every compared count, so a small example keeps this
+#' # quick; it reads the same on a real cohort.
+#' set.seed(1)
+#' data <- expand.grid(student = 1:14, course = 1:4)
+#' level <- rep(c(2, 9, 16), length.out = nrow(data))
+#' data$views <- level + rnorm(nrow(data), sd = 0.4)
+#' data$duration <- level * 3 + rnorm(nrow(data), sd = 0.4)
+#' fit <- vasstra(data, n_states = 3, n_trajectories = 3,
 #'                lpa_model = "EEI", n_start = 5L)
-#' # A narrow candidate range keeps the example quick; the default compares
-#' # two through six.
-#' plot(evaluate(fit, n_states = 2:3, n_trajectories = 2:3))
+#' plot(evaluate(fit))
 #' @export
 plot.vasstra_evaluations <- function(
     x,

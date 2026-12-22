@@ -58,7 +58,8 @@ Plot Estimated VaSSTra States
 }
 \examples{
 data("engagement", package = "VaSSTra")
-states <- states(engagement, n_states = 3)
+states <- states(engagement, n_states = 3, lpa_model = "EEI",
+                  n_start = 5L)
 plot(states)
 plot(states, type = "sizes")
 plot(states, type = "variables")

@@ -154,14 +154,18 @@ latent <- ceiling(data$student / 5)
 data$views <- latent * 5 + rnorm(nrow(data), sd = 0.4)
 data$duration <- latent * 10 + rnorm(nrow(data), sd = 0.4)
 
-# Fully automated: roles are detected and the counts are selected.
-fit <- vasstra(data)
+# Roles are detected and both counts are selected. The covariance
+# structure is named here only to keep the example quick; left out, it
+# is searched for as well.
+fit <- vasstra(data, lpa_model = "EEI", n_start = 5L)
 fit
 
 # Labels imply the counts; other choices named explicitly.
 fit <- vasstra(
   data,
   state_labels = c("Low", "Average", "High"),
+  lpa_model = "EEI",
+  n_start = 5L,
   positive_states = "High",
   negative_states = "Low"
 )

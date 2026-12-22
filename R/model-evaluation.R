@@ -222,7 +222,8 @@ as.data.frame.vasstra_model_evaluation <- function(
 #' @examples
 #' \donttest{
 #' data("engagement", package = "VaSSTra")
-#' states <- states(engagement, n_states = 3, n_start = 5L)
+#' states <- states(engagement, n_states = 3, lpa_model = "EEI",
+#'                   n_start = 5L)
 #' evaluation <- evaluate(states, n_states = 2:4)
 #' plot(evaluation)
 #' if (requireNamespace("ggplot2", quietly = TRUE)) {
