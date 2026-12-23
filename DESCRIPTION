@@ -10,15 +10,16 @@ Authors@R: c(
     )
 Description: A small, pipe-friendly implementation of the VaSSTra workflow
     for longitudinal multivariate data. It provides explicit steps to turn
-    variables into states, states into aligned sequences, and sequences into
-    trajectory groups, followed by tidy trajectory descriptions. A single
-    call runs the complete analysis with transparent, overridable automation
-    of data roles and cluster counts, and an evaluation verb compares the
-    fitted clustering against its alternatives. States come from the mixture
-    models of 'latents' (latent profile, latent class, two-level and latent
-    transition models, which can also estimate the trajectories) or from
-    hard clustering. 'Nestimate' provides the default sequence-clustering
-    backend and all sequence plots. No 'TraMineR' dependency is required.
+    variables into states, states into aligned sequences, and sequences
+    into trajectory groups, followed by tidy trajectory descriptions. A
+    single call runs the complete analysis with transparent automation of
+    data roles and cluster counts, which any argument can override, and an
+    evaluation verb compares the fitted clustering against its
+    alternatives. States come from the mixture models of 'latents' (latent
+    profile, latent class, two-level and latent transition models, which
+    can also estimate the trajectories) or from hard clustering.
+    'Nestimate' provides the default sequence-clustering backend and all
+    sequence plots. No 'TraMineR' dependency is required.
 License: MIT + file LICENSE
 URL: https://sonsoles.me/vasstra/,
     https://github.com/sonsoleslp/vasstra,
