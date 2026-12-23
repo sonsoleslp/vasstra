@@ -45,7 +45,7 @@ article explains the algorithms VaSSTra offers for each, when to reach
 for them, and how the automated selection chooses.
 
 
-![The two clustering problems VaSSTra solves. Step 1 groups multivariate observations into states, by a latent profile model or by partitioning or hierarchical clustering; the two-level engines fit the states and the trajectories in one model. Step 3 groups whole sequences, first by a dissimilarity between them and then by clustering those distances.](images/clustering-algorithms.svg)
+![The two clustering problems VaSSTra solves. Step 1 groups multivariate observations into states, by a latent profile or latent class model, or by partitioning or hierarchical clustering. Step 3 groups whole sequences, first by a dissimilarity between them and then by clustering those distances with PAM or an agglomerative linkage; the two-level engines instead fit the states and the trajectories in one model.](images/clustering-algorithms.svg)
 
 
 # States: from indicators to profiles
@@ -73,7 +73,8 @@ classification quality by entropy and the posterior probabilities
 enumeration and classification diagnostics to the usual panels. `latents`
 also supplies latent class analysis (`"lca"`) and the two-level
 and transition models (`"multilpa"`, `"multilca"`, `"lta"`), which estimate
-the trajectories together with the states (`vignette("engines")`).
+the trajectories together with the states (see the
+[Engines article](https://sonsoles.me/vasstra/articles/engines.html)).
 
 *Use it when* the indicators are roughly continuous and you want a
 model-based solution with soft assignments and information criteria.
@@ -209,7 +210,7 @@ observations can move a whole student. On the `engagement` data the states
 estimated here and those from the chapter's own `tidyLPA` code agree on 98%
 of observations (adjusted Rand index 0.94), yet their trajectories agree
 considerably less (0.71): 23 differently assigned observations out of 1136
-move 11 of 142 students across a cut in the dendrogram.
+move 15 of 142 students across a cut in the dendrogram.
 
 The groups themselves are stable — the same three types appear, with the same
 sizes to within a handful of students — but which group a *particular*
@@ -264,7 +265,8 @@ latents' own information criteria and classification diagnostics
 -   **States and trajectories in one model, with each trajectory's
     classification certainty reported** → `"multilpa"` (trajectories differ in
     their mix of states) or `"lta"` (they differ in how students move
-    between states); see `vignette("engines")`.
+    between states); see the
+    [Engines article](https://sonsoles.me/vasstra/articles/engines.html).
 -   **Quick hard partition, compact profiles** → k-means.
 -   **Robustness to outliers / a representative profile** → PAM.
 -   **Want a dendrogram or a deterministic rule** → hierarchical

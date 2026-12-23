@@ -41,9 +41,11 @@ with `state_colors` and `state_order`.
 
 It focuses only on the plots. For the workflow around them (running
 `vasstra()`, comparing counts, reading fit indices, relabeling groups, and
-extracting tidy tables), see `vignette("get-started")` and
-`vignette("vasstra-tutorial")`, and `vignette("clustering-algorithms")` for
-the estimation methods.
+extracting tidy tables), see `vignette("get-started")` and the
+[Tutorial article](https://sonsoles.me/vasstra/articles/vasstra-tutorial.html),
+and the
+[Clustering algorithms article](https://sonsoles.me/vasstra/articles/clustering-algorithms.html)
+for the estimation methods.
 
 ## The fit
 
@@ -249,7 +251,7 @@ flow_plot(fit)
 flow_plot(fit, type = "individual")
 ```
 
-The `vignette("flow-plots")` article covers the rest: colouring by
+The [Flow plots article](https://sonsoles.me/vasstra/articles/flow-plots.html) covers the rest: colouring by
 destination or by first/last state, restricting to one trajectory,
 line bundling, thresholding negligible flows, and tuning a figure for a
 manuscript.
@@ -276,6 +278,7 @@ The centralities are also available as a tidy table:
 transition_centrality(fit)
 ```
 
-See `vignette("flow-plots")` for the centrality-driven node sizing
+See the [Flow plots article](https://sonsoles.me/vasstra/articles/flow-plots.html)
+for the centrality-driven node sizing
 (`size`, `weights`, `loops`), the per-trajectory networks, and the other
 paired views.

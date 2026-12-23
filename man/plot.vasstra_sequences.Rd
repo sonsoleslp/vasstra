@@ -42,8 +42,8 @@ Delegates sequence index, distribution, and heatmap rendering to
 \code{\link[Nestimate:sequence_plot]{Nestimate::sequence_plot()}}.
 }
 \examples{
-# Drawing every aligned sequence takes longer than the fit does, so a
-# small panel keeps this quick; it reads the same on a real cohort.
+# The heatmap draws every aligned sequence, so a small panel keeps this
+# quick; it reads the same on a real cohort.
 set.seed(1)
 data <- expand.grid(student = 1:14, course = 1:4)
 level <- rep(c(2, 9, 16), length.out = nrow(data))

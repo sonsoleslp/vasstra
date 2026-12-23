@@ -177,8 +177,8 @@ it does not get one. The view to reach for there is
 `plot(fit$trajectories, type = "index")`, which draws the same idea from
 VaSSTra's own sequences, one panel per trajectory, for a fit from any
 engine. On a default fit clustered with LCS and Ward it separates the levels
-more cleanly than the three latent transition classes above do; see
-`vignette("plot-review")`.
+more cleanly than the three latent transition classes above do; see the
+[Plot review article](https://sonsoles.me/vasstra/articles/plot-review.html).
 
 ## Evaluating a model engine
 

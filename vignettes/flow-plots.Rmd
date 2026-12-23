@@ -47,7 +47,9 @@ students leave each state, and which state they arrive in) using
 `transition_plot()` collapses the same movement into a network whose node
 sizes come from `Nestimate`'s transition-network centralities. This
 vignette is the third in the series: `vignette("get-started")` covers the
-interface, `vignette("vasstra-tutorial")` runs the complete analysis, and
+interface, the
+[Tutorial article](https://sonsoles.me/vasstra/articles/vasstra-tutorial.html)
+runs the complete analysis, and
 this one covers the views that answer *where movement goes*, in this
 order:
 
