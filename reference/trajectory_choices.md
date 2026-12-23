@@ -1,7 +1,7 @@
 # Compare Choices for the Number and Method of Trajectories
 
 Uses
-[`Nestimate::cluster_choice()`](https://saqr.me/Nestimate/reference/cluster_choice.html)
+[`Nestimate::cluster_choice()`](https://pak.dynasite.org/Nestimate/reference/cluster_choice.html)
 to compare a tidy grid of sequence distances, clustering methods, and
 trajectory counts. Recommendations are made within each distance-method
 pair; no distance or algorithm is silently chosen for the user.
@@ -64,7 +64,7 @@ combinations.
 ## Examples
 
 ``` r
-sequences <- step2_sequences(
+sequences <- sequences(
   data.frame(
     id = rep(1:6, each = 3),
     time = rep(1:3, 6),

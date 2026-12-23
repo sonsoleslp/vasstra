@@ -1,14 +1,10 @@
 # Tidy Fit Indices for a Fitted Clustering
 
 Returns the fit statistics of the selected clustering as one tidy row,
-or one row per compared candidate with `compare = TRUE`. LPA solutions
-report the complete information-criterion family (log-likelihood, AIC,
-BIC, SABIC, CAIC, AWE, CLC, KIC, ICL — all on the conventional
-lower-is-better scale), normalized entropy, and the smallest and largest
-average posterior class probabilities. Hard clustering methods report
-their own objectives (total within-cluster sum of squares, PAM
-objective). Silhouette and group sizes are always included, and columns
-that do not apply to the fitted method are dropped.
+or one row per compared candidate with `compare = TRUE`. Hard clustering
+methods report their own objectives (total within-cluster sum of
+squares, PAM objective), silhouette, and group sizes; columns that do
+not apply to the fitted method are dropped.
 
 ## Usage
 
@@ -60,8 +56,18 @@ fit_indices(x, step = c("states", "trajectories"), compare = FALSE, ...)
 ## Value
 
 A `vasstra_fit_indices` data frame: one row for the fitted solution, or
-one row per candidate (with `best` and `fitted` markers) when
-`compare = TRUE`.
+one row per candidate when `compare = TRUE` (with `best` and `fitted`
+markers for a clustering engine; latents' candidate table, unmarked, for
+a model engine).
+
+## Details
+
+States from a model engine, and the trajectories of a two-level engine,
+report latents' tables unchanged: the fitted model's information
+criteria (`latents::get_results(fit, "information_criteria")`:
+log-likelihood, AIC, KIC, and BIC, SABIC, CAIC, AWE, ICL and CLC with
+the groups and the individuals as sample size), or with `compare = TRUE`
+the candidate table of latents' enumeration of other counts.
 
 ## Examples
 
@@ -71,34 +77,58 @@ data <- expand.grid(student = 1:12, course = 1:3)
 level <- rep(c(2, 8, 16), length.out = nrow(data))
 data$views <- level + rnorm(nrow(data), sd = 0.4)
 data$duration <- level * 3 + rnorm(nrow(data), sd = 0.4)
-states <- step1_states(data, n_states = 3)
+states <- states(data, n_states = 3, lpa_model = "EEI", n_start = 5L)
 #> Detected id = "student", time = "course", variables = 2 numeric indicators.
 fit_indices(states)
-#> VaSSTra fit indices: states (lpa)
-#>  n_states method lpa_model log_likelihood n_parameters     aic     bic   sabic
-#>         3    lpa       EEI         101.91           10 -183.83 -167.99 -199.23
-#>     caic     awe     clc     kic     icl entropy prob_min prob_max silhouette
-#>  -157.99 -102.16 -203.83 -170.83 -167.99       1        1        1       0.95
-#>  min_size max_size size_ratio
-#>        12       12          1
+#> VaSSTra fit indices: states (lpa, from latents)
+#>  log_likelihood n_parameters     aic     kic bic_groups bic_individual
+#>          101.91           10 -183.83 -170.83    -167.99        -167.99
+#>  sabic_groups sabic_individual caic_groups caic_individual awe_groups
+#>       -199.23          -199.23     -157.99         -157.99    -102.16
+#>  awe_individual icl_groups icl_individual clc_groups clc_individual
+#>         -102.16    -167.99        -167.99    -203.83        -203.83
 fit_indices(states, compare = TRUE)
-#> VaSSTra fit indices: states (lpa)
-#>  n_states method lpa_model log_likelihood n_parameters     aic     bic   sabic
-#>         2    lpa       EEI         -60.80            7  135.59  146.68  124.81
-#>         3    lpa       EEI         101.91           10 -183.83 -167.99 -199.23
-#>         4    lpa       EEI         102.42           13 -178.84 -158.26 -198.87
-#>         5    lpa       EEI         105.40           16 -178.81 -153.47 -203.46
-#>         6    lpa       EEI         107.28           19 -176.55 -146.46 -205.82
-#>     caic     awe     clc     kic     icl entropy prob_min prob_max silhouette
-#>   153.68  192.76  121.61  145.59  146.69   1.000    1.000    1.000      0.776
-#>  -157.99 -102.16 -203.83 -170.83 -167.99   1.000    1.000    1.000      0.950
-#>  -145.26  -72.67 -202.73 -162.84 -156.14   0.979    0.858    1.000      0.820
-#>  -137.47  -48.14 -207.06 -159.81 -149.72   0.968    0.810    1.000      0.604
-#>  -127.46  -21.38 -208.96 -154.55 -140.87   0.957    0.851    0.996      0.457
-#>  min_size max_size size_ratio eligible  best fitted
-#>        12       24          2     TRUE FALSE  FALSE
-#>        12       12          1     TRUE  TRUE   TRUE
-#>         1       12         12    FALSE FALSE  FALSE
-#>         1       12         12    FALSE FALSE  FALSE
-#>         1       11         11    FALSE FALSE  FALSE
+#> VaSSTra fit indices: states (lpa, from latents)
+#>  candidate n_profiles n_group_classes model log_likelihood n_parameters     aic
+#>  profiles2          2               1   EEI         -60.80            7  135.59
+#>  profiles3          3               1   EEI         101.91           10 -183.83
+#>  profiles4          4               1   EEI         106.77           13 -187.53
+#>  profiles5          5               1   EEI         110.00           16 -188.01
+#>  profiles6          6               1   EEI         111.47           19 -184.94
+#>      kic bic_groups bic_individual sabic_groups sabic_individual caic_groups
+#>   145.59     146.68         146.68       124.81           124.81      153.68
+#>  -170.83    -167.99        -167.99      -199.23          -199.23     -157.99
+#>  -171.53    -166.95        -166.95      -207.56          -207.56     -153.95
+#>  -169.01    -162.67        -162.67      -212.65          -212.65     -146.67
+#>  -162.94    -154.86        -154.86      -214.21          -214.21     -135.86
+#>  caic_individual awe_groups awe_individual icl_groups icl_individual clc_groups
+#>           153.68     192.78         192.78     146.69         146.69     121.61
+#>          -157.99    -102.16        -102.16    -167.99        -167.99    -203.83
+#>          -153.95     -79.81         -79.81    -165.40        -165.40    -211.98
+#>          -146.67     -54.52         -54.52    -159.85        -159.85    -217.19
+#>          -135.86     -25.35         -25.35    -150.44        -150.44    -218.53
+#>  clc_individual profile_entropy group_entropy avepp_min avepp_max avepp_mean
+#>          121.61            1.00            NA      1.00         1       1.00
+#>         -203.83            1.00            NA      1.00         1       1.00
+#>         -211.98            0.98            NA      0.97         1       0.99
+#>         -217.19            0.98            NA      0.86         1       0.96
+#>         -218.53            0.97            NA      0.87         1       0.96
+#>  avepp_below group_avepp_min group_avepp_max group_avepp_mean group_avepp_below
+#>            0              NA              NA               NA                NA
+#>            0              NA              NA               NA                NA
+#>            0              NA              NA               NA                NA
+#>            0              NA              NA               NA                NA
+#>            0              NA              NA               NA                NA
+#>  converged boundary min_standardized_eigenvalue min_gaussian_mass
+#>       TRUE    FALSE                        0.18             12.00
+#>       TRUE    FALSE                        0.00             12.00
+#>       TRUE    FALSE                        0.00              4.89
+#>       TRUE    FALSE                        0.00              1.75
+#>       TRUE    FALSE                        0.00              1.41
+#>  n_best_replicated warnings error
+#>                  5           <NA>
+#>                  5           <NA>
+#>                  4           <NA>
+#>                  1           <NA>
+#>                  2           <NA>
 ```

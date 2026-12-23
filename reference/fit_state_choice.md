@@ -16,7 +16,8 @@ fit_state_choice(
   state = "state",
   n_states = NULL,
   method = NULL,
-  lpa_model = NULL
+  lpa_model = NULL,
+  n_trajectories = NULL
 )
 ```
 
@@ -45,17 +46,22 @@ fit_state_choice(
 
 - method:
 
-  Optional clustering method used to select the candidate.
+  Optional state engine used to select the candidate.
 
 - lpa_model:
 
   Optional LPA covariance model used to select the candidate.
 
+- n_trajectories:
+
+  Optional trajectory count used to select the candidate of a two-level
+  engine.
+
 ## Value
 
 A `vasstra_states` object from
-[`step1_states()`](https://sonsoles.me/vasstra/reference/step1_states.md)
-with the selected candidate and complete comparison table recorded in
+[`states()`](https://sonsoles.me/vasstra/reference/states.md) with the
+selected candidate and complete comparison table recorded in
 `diagnostics`.
 
 ## Examples

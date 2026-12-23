@@ -1,5 +1,160 @@
 # Changelog
 
+## VaSSTra 0.5.0
+
+### Automatic covariance structure
+
+- `lpa_model` now defaults to `"auto"` in
+  [`states()`](https://sonsoles.me/vasstra/reference/states.md) and
+  [`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md): the
+  model engines compare all fourteen mclust covariance structures and
+  keep the one that fits best by the criterion the state count is chosen
+  with, instead of always imposing the former `"EEI"` (tidyLPA model 1).
+  Name a code, or several, to narrow or skip the search.
+  [`state_choices()`](https://sonsoles.me/vasstra/reference/state_choices.md)
+  takes `"auto"` for the same comparison.
+- The structures are ranked from a reduced number of starts and the
+  selected candidate is refitted with the full `n_start`. On the bundled
+  `engagement` data a complete
+  [`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md) call
+  takes about 1.6 times as long as the same call with one named
+  structure.
+- Automatic selection now ranks candidates that share a criterion by
+  that criterion. Previously a model engine’s structures were each
+  recommended by BIC and then compared with one another by silhouette,
+  which mixed scales and favoured separation over fit.
+- Together these change the default fit of the bundled `engagement` data
+  from four states under `"EEI"` (BIC 19362.05) to three states under
+  `"VEE"` (BIC 15819.43), and from three trajectories to two.
+  [`mclust::Mclust()`](https://mclust-org.github.io/mclust/reference/Mclust.html)
+  selects the same structure and state count independently.
+
+### Installation from CRAN
+
+- `latents` and `Nestimate` are taken from CRAN: the `Remotes:` field is
+  gone, and the declared minimums are the versions the package is tested
+  against, `latents (>= 1.1.9)` and `Nestimate (>= 1.2.0)`.
+
+### Reporting the pipeline
+
+- [`report_methods()`](https://sonsoles.me/vasstra/reference/report_methods.md)
+  prints the analysis as it ran: the data and roles, each of the four
+  steps with the options that applied, and every automated decision with
+  the basis for it. Each setting says where its value came from, and a
+  value the package chose by comparing candidates carries the criterion
+  and the score that chose it, so a fit can be described without reading
+  its settings back by hand.
+  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) on the
+  result gives one row per decision.
+- [`report_methods()`](https://sonsoles.me/vasstra/reference/report_methods.md)
+  also reads a step result from
+  [`states()`](https://sonsoles.me/vasstra/reference/states.md),
+  [`sequences()`](https://sonsoles.me/vasstra/reference/sequences.md),
+  [`trajectories()`](https://sonsoles.me/vasstra/reference/trajectories.md)
+  or [`describe()`](https://sonsoles.me/vasstra/reference/describe.md).
+  A step reaches back through its source, so a description reports the
+  whole pipeline, and an earlier step reports what has run and says
+  which steps are still to come.
+- The steps record those decisions as they make them, in
+  `diagnostics$decisions`, and
+  [`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md) keeps
+  the call that produced the fit, which is what separates a value the
+  call named from one the package resolved.
+
+### The model’s own sequence view
+
+- `plot(fit, which = "states", type = "sequences")` draws latents’
+  sequence view (\[latents::plot_sequences\]) for a two-level engine:
+  one row per subject, one block per trajectory, carrying this fit’s
+  state names, state order, palette and trajectory names. The engine
+  numbers its profiles and classes as it fitted them, and VaSSTra
+  reorders both, so the view is drawn through that mapping rather than
+  by position.
+- [`states()`](https://sonsoles.me/vasstra/reference/states.md) records
+  which profile of the engine each state came from, as
+  `model$vasstra_profile_order`.
+
+### Plain step names
+
+- The four steps are now
+  [`states()`](https://sonsoles.me/vasstra/reference/states.md),
+  [`sequences()`](https://sonsoles.me/vasstra/reference/sequences.md),
+  [`trajectories()`](https://sonsoles.me/vasstra/reference/trajectories.md)
+  and [`describe()`](https://sonsoles.me/vasstra/reference/describe.md).
+  [`step1_states()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md),
+  [`step2_sequences()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md),
+  [`step3_trajectories()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md)
+  and
+  [`step4_describe()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md)
+  remain as aliases for this release and will be removed in the next.
+- [`describe()`](https://sonsoles.me/vasstra/reference/describe.md)
+  shares its name with `psych::describe()` and `Hmisc::describe()`;
+  whichever package is attached last is found first, and
+  [`VaSSTra::describe()`](https://sonsoles.me/vasstra/reference/describe.md)
+  always reaches this one.
+
+### Engines
+
+- [`states()`](https://sonsoles.me/vasstra/reference/states.md) and
+  [`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md) take
+  an `engine`: the mixture models of the latents package (`"lpa"`, the
+  default, `"lca"`, `"multilpa"`, `"multilca"`, `"lta"`) or the
+  clustering methods (`"kmeans"`, `"pam"`, `"ward.D2"`, …). `method`
+  (step 1) and `state_method`
+  ([`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md)) are
+  superseded by it and still accepted. See
+  [`vignette("engines")`](https://sonsoles.me/vasstra/articles/engines.md).
+- The default latent profile analysis is now fitted with latents instead
+  of mclust, from several random starts. On the engagement data it
+  reaches a higher log likelihood than mclust’s single run (3 states
+  under `"EEI"`: -9940.167 against -9940.466), so the automatic
+  selection can differ slightly; `vasstra(engagement)` selects 3 states
+  and 2 trajectories, as the automatic covariance search above
+  describes.
+- The two-level engines (`"multilpa"`, `"multilca"`, `"lta"`) estimate
+  the states and the trajectory classes in one model.
+  [`trajectories()`](https://sonsoles.me/vasstra/reference/trajectories.md)
+  takes the classes from the model (`method = "model"`, the default for
+  such states) unless a distance or clustering method is named, and
+  `n_trajectories` is chosen jointly with `n_states` when either is
+  `"auto"`. A model that leaves a trajectory class empty warns.
+- A fitted latents model can be passed as `engine`; its states, and a
+  two-level model’s trajectory classes, are used as estimated, after
+  checking that `data` is the data it was fitted to.
+- Model engines keep each observation’s posterior probabilities
+  (`as.data.frame(states, what = "posteriors")`), take categorical
+  indicators (`"lca"`, `"multilca"`, or non-numeric columns with the
+  other model engines), and accept `missing = "fiml"` instead of median
+  imputation.
+- [`evaluate()`](https://sonsoles.me/vasstra/reference/evaluate.md)
+  evaluates a model engine as it does every engine (candidate
+  silhouettes, group sizes, the same panels in the fit’s `state_colors`)
+  and adds latents’ own evaluation: its enumeration of the compared
+  counts (`enumerate_lpa()`, `enumerate_lca()`, `enumerate_classes()`)
+  and
+  [`latents::diagnostics()`](https://pak.dynasite.org/latents/reference/diagnostics.html)
+  of the fitted model, read with
+  `as.data.frame(x, what = "enumeration" | "classification")` and drawn
+  by latents with `plot(x, type = "enumeration" | "diagnostics")` (needs
+  ggplot2). The trajectory classes of a two-level engine are evaluated
+  the same way, with silhouettes on the Hamming distance.
+- [`fit_indices()`](https://sonsoles.me/vasstra/reference/fit_indices.md)
+  of a model engine returns latents’ information-criterion and candidate
+  tables unchanged. AWE thereby includes the classification-entropy term
+  of Banfield and Raftery (1993), which the hand-computed version left
+  out.
+- [`state_choices()`](https://sonsoles.me/vasstra/reference/state_choices.md)
+  compares a model engine through one latents enumeration, and automatic
+  selection uses the chosen candidate as latents fitted it, without
+  refitting. It takes `n_trajectories` for the two-level engines, and
+  records each candidate’s warnings in a `warnings` column instead of
+  dropping them.
+- State profile plots draw a categorical indicator as one row per
+  category, holding the share of each state’s observations in it.
+- The Shiny app offers every engine.
+- `latents` is imported; mclust moves to Suggests and ggplot2 joins
+  Suggests for latents’ plots.
+
 ## VaSSTra 0.4.0
 
 - [`plot()`](https://rdrr.io/r/graphics/plot.default.html) on states
@@ -39,7 +194,7 @@
   through `state_method` in
   [`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md),
   `method` in
-  [`step1_states()`](https://sonsoles.me/vasstra/reference/step1_states.md),
+  [`step1_states()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md),
   and
   [`state_choices()`](https://sonsoles.me/vasstra/reference/state_choices.md),
   and are selected by average silhouette like the other non-LPA methods.
@@ -51,9 +206,9 @@
   groupings).
 - Added a `state_colors` argument to
   [`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md),
-  [`step1_states()`](https://sonsoles.me/vasstra/reference/step1_states.md),
+  [`step1_states()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md),
   and
-  [`step2_sequences()`](https://sonsoles.me/vasstra/reference/step2_sequences.md)
+  [`step2_sequences()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md)
   that stores a state palette on the fit, so every plot reuses it
   without repeating `colors`. Accepts a named vector (matched by state,
   and preserved through `state_order` and
@@ -68,9 +223,9 @@
   mislabelling the bars when `state_order` reordered the states.
 - Added a `state_order` argument to
   [`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md),
-  [`step1_states()`](https://sonsoles.me/vasstra/reference/step1_states.md),
+  [`step1_states()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md),
   and
-  [`step2_sequences()`](https://sonsoles.me/vasstra/reference/step2_sequences.md)
+  [`step2_sequences()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md)
   that fixes the order the states appear in **every** plot –
   distribution stacking, sequence and transition legends, transition and
   flow nodes, and the combined grid – independent of the order the
@@ -107,10 +262,10 @@
   the state transition network, with states as nodes, transitions as
   directed edges, and node size encoding a centrality. The network is
   built by
-  [`Nestimate::build_tna()`](https://saqr.me/Nestimate/reference/build_tna.html)
+  [`Nestimate::build_tna()`](https://pak.dynasite.org/Nestimate/reference/build_tna.html)
   (or `build_ftna()` for `weights = "count"`) and the centralities come
   from
-  [`Nestimate::net_centrality()`](https://saqr.me/Nestimate/reference/net_centrality.html),
+  [`Nestimate::net_centrality()`](https://pak.dynasite.org/Nestimate/reference/net_centrality.html),
   so they match `tna::centralities()`; cograph draws it. `size` selects
   the measure (`"InStrength"` by default), `loops` controls whether
   self-transitions count toward node size (`FALSE` by default, so a
@@ -227,13 +382,13 @@
   trajectories default to `"auto"`. Every automated decision is reported
   with a message and recorded in `diagnostics$selection`.
 
-- [`step1_states()`](https://sonsoles.me/vasstra/reference/step1_states.md),
-  [`step2_sequences()`](https://sonsoles.me/vasstra/reference/step2_sequences.md),
+- [`step1_states()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md),
+  [`step2_sequences()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md),
   and
-  [`step3_trajectories()`](https://sonsoles.me/vasstra/reference/step3_trajectories.md)
+  [`step3_trajectories()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md)
   gain the same automation, so each step also runs alone with minimal
   arguments;
-  [`step2_sequences()`](https://sonsoles.me/vasstra/reference/step2_sequences.md)
+  [`step2_sequences()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md)
   detects a single categorical state column in plain data frames.
 
 - Added the

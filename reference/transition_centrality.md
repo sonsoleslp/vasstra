@@ -2,9 +2,9 @@
 
 Tidy centralities of the state transition network, one row per state.
 The network is built by
-[`Nestimate::build_tna()`](https://saqr.me/Nestimate/reference/build_tna.html)
+[`Nestimate::build_tna()`](https://pak.dynasite.org/Nestimate/reference/build_tna.html)
 and the measures come from
-[`Nestimate::net_centrality()`](https://saqr.me/Nestimate/reference/net_centrality.html),
+[`Nestimate::net_centrality()`](https://pak.dynasite.org/Nestimate/reference/net_centrality.html),
 so they match `tna::centralities()`.
 
 ## Usage
@@ -48,7 +48,7 @@ transition_centrality(x, ...)
 - measures:
 
   Centrality measures to compute, passed to
-  [`Nestimate::net_centrality()`](https://saqr.me/Nestimate/reference/net_centrality.html).
+  [`Nestimate::net_centrality()`](https://pak.dynasite.org/Nestimate/reference/net_centrality.html).
   Defaults to `c("InStrength", "OutStrength")`; `"all"` returns every
   built-in measure.
 
@@ -56,14 +56,14 @@ transition_centrality(x, ...)
 
   `"probability"` (default) uses row-normalized transition probabilities
   from
-  [`Nestimate::build_tna()`](https://saqr.me/Nestimate/reference/build_tna.html);
+  [`Nestimate::build_tna()`](https://pak.dynasite.org/Nestimate/reference/build_tna.html);
   `"count"` uses raw transition counts from
-  [`Nestimate::build_ftna()`](https://saqr.me/Nestimate/reference/build_ftna.html).
+  [`Nestimate::build_ftna()`](https://pak.dynasite.org/Nestimate/reference/build_ftna.html).
 
 - loops:
 
   Include self-transitions in the computation. Default `FALSE`, matching
-  [`Nestimate::net_centrality()`](https://saqr.me/Nestimate/reference/net_centrality.html).
+  [`Nestimate::net_centrality()`](https://pak.dynasite.org/Nestimate/reference/net_centrality.html).
 
 - group:
 
@@ -92,15 +92,16 @@ to draw the network.
 
 ``` r
 data("engagement", package = "VaSSTra")
-fit <- vasstra(engagement, n_states = 3, n_trajectories = 3)
+fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+               lpa_model = "EEI", n_start = 5L)
 transition_centrality(fit)
 #>     state InStrength OutStrength
-#> 1 State 1  0.1592262   0.3333333
-#> 2 State 2  0.5726801   0.3020833
-#> 3 State 3  0.1713675   0.2678571
+#> 1 State 1  0.1597222   0.3451327
+#> 2 State 2  0.5834255   0.3062500
+#> 3 State 3  0.1721239   0.2638889
 transition_centrality(fit, weights = "count")
 #>     state InStrength OutStrength
-#> 1 State 1         75          78
-#> 2 State 2        146         145
-#> 3 State 3         77          75
+#> 1 State 1         76          78
+#> 2 State 2        148         147
+#> 3 State 3         77          76
 ```

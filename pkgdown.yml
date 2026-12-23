@@ -3,12 +3,14 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   clustering-algorithms: clustering-algorithms.html
+  engines: engines.html
+  explicit-steps: explicit-steps.html
   flow-plots: flow-plots.html
   get-started: get-started.html
   plot-review: plot-review.html
   standardization: standardization.html
   vasstra-tutorial: vasstra-tutorial.html
-last_built: 2026-08-25T11:25Z
+last_built: 2026-12-23T00:21Z
 urls:
   reference: https://sonsoles.me/vasstra/reference
   article: https://sonsoles.me/vasstra/articles

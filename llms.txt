@@ -27,8 +27,10 @@ trajectories.
 
 ## Package features
 
-- **State clustering:** LPA, k-means, PAM, CLARA, FANNY, DIANA, and
-  hierarchical linkages.
+- **State engines:** latent profile, latent class, two-level and latent
+  transition models from the `latents` package (the two-level ones
+  estimate the trajectories too), or k-means, PAM, CLARA, FANNY, DIANA,
+  and hierarchical linkages.
 - **Trajectory clustering:** nine sequence distances with PAM or
   hierarchical linkages.
 - **Standardization:** within time, within subject, global, or none.
@@ -45,8 +47,11 @@ trajectories.
 
 ``` r
 
+install.packages("VaSSTra")
+
+# The development version:
 # install.packages("pak")
-pak::pak("sonsoleslp/vasstra")
+# pak::pak("sonsoleslp/vasstra")
 ```
 
 ## One call
@@ -61,26 +66,34 @@ library(VaSSTra)
 data("engagement", package = "VaSSTra")
 
 vasstra(engagement)
-#> Selected n_states = 5 (lpa, bic = 19008.964); see `diagnostics$selection`.
-#> Selected n_trajectories = 3 (hamming + pam, silhouette = 0.222); see `diagnostics$selection`.
+#> Selected n_states = 3, lpa_model = "VEE" (lpa, bic = 15819.430); see `diagnostics$selection`.
+#> Registered S3 methods overwritten by 'Nestimate':
+#>   method            from       
+#>   plot.net_mlvar    idiographic
+#>   print.net_mlvar   idiographic
+#>   summary.net_mlvar idiographic
+#> Selected n_trajectories = 2 (hamming + pam, silhouette = 0.349); see `diagnostics$selection`.
 #> VaSSTra Analysis
-#>   142 subjects | 8 times | 5 states | 3 trajectories
-#>   hamming + pam | silhouette 0.222
+#>   142 subjects | 8 times | 3 states | 2 trajectories
+#>   hamming + pam | silhouette 0.349
+#>   report_methods() for the pipeline and every decision behind it
 ```
 
-States are estimated by latent profile analysis by default;
-`state_method` switches to k-means, PAM, or hierarchical clustering.
-Automatic selection compares 2 through 6 candidates. Here it settles on
-five states. Naming the states fixes the count instead, and naming any
-other decision takes it over. This is the fit the figure below is drawn
-from:
+States are estimated by latent profile analysis, fitted with `latents`,
+by default; `engine` switches to another mixture model or to k-means,
+PAM, or hierarchical clustering. Automatic selection compares 2 through
+6 candidates and, unless `lpa_model` names one, every mclust covariance
+structure. Here it settles on three states under the `"VEE"` structure.
+Naming the states fixes the count instead, and naming any other decision
+takes it over. This is the fit the figure below is drawn from:
 
 ``` r
 
 fit <- vasstra(
   engagement,
   state_labels  = c("Disengaged", "Average", "Active"),
-  state_colors  = c(Disengaged = "#D55E00", Average = "#0072B2", Active = "#009E73"),
+  # The palette of the method figure above: amber, blue, green.
+  state_colors  = c(Disengaged = "#E2A02C", Average = "#0565A6", Active = "#009469"),
   dissimilarity = "lcs",
   cluster_method = "ward.D2",
   positive_states = "Active",
@@ -91,17 +104,40 @@ fit <- vasstra(
 
 ## What you get
 
-One fit describes each trajectory three ways at once: the transition
-network it follows, the sequences it groups, and how its state
-composition unfolds over time, all on a shared palette and state order.
+One fit describes each trajectory three ways at once: the sequences it
+groups, how its state composition unfolds over time, and the transition
+network it follows, all on a shared palette and state order.
 
 ``` r
 
-plot(fit, type = c( "index", "distribution", "transition"))
+plot(fit, type = c("index", "distribution", "transition"))
 ```
 
-![Per-trajectory grid of transition networks, sequence index plots, and
-state distributions.](reference/figures/README-overview-1.png)
+![Per-trajectory grid of sequence index plots, state distributions, and
+transition networks.](reference/figures/README-overview-1.png)
+
+## Engines
+
+The `engine` decides how states, and possibly trajectories, are
+estimated:
+
+| Engine | Indicators | Trajectories |
+|----|----|----|
+| `"lpa"` (default) | numeric, optionally with categorical ones | clustered from the state sequences |
+| `"lca"` | categorical | clustered from the state sequences |
+| `"multilpa"`, `"multilca"` | numeric / categorical | classes of subjects with their own mix of states, from the same model |
+| `"lta"` | numeric or categorical | classes of subjects with their own transitions, from the same model |
+| `"kmeans"`, `"pam"`, `"clara"`, `"fanny"`, `"diana"`, `"ward.D2"`, … | numeric | clustered from the state sequences |
+
+The mixture models keep each observation’s posterior probabilities,
+accept `indicator_missing = "fiml"` instead of imputation, and add
+`latents`’ own evaluation to the usual one:
+[`fit_indices()`](https://sonsoles.me/vasstra/reference/fit_indices.md)
+returns latents’ criteria, and
+`plot(evaluate(fit), type = "enumeration")` or `type = "diagnostics"`
+draws latents’ plots. A model fitted directly with `latents` can be
+passed as `engine`. See the [Engines
+article](https://sonsoles.me/vasstra/articles/engines.html).
 
 ## Interactive app
 
@@ -118,11 +154,12 @@ VaSSTra::launch_app()
 
 ## Dependencies
 
-`mclust` powers the default LPA state estimation, base R provides
-k-means and hierarchical clustering, `cluster` provides PAM, and
-`Nestimate` provides sequence distances, trajectory clustering, and all
-sequence plots. `cograph` is suggested, not required, and renders the
-flow and transition plots.
+`latents` fits the mixture-model engines, including the default latent
+profile analysis, base R provides k-means and hierarchical clustering,
+`cluster` provides PAM, CLARA, FANNY and DIANA, and `Nestimate` provides
+sequence distances, trajectory clustering, and all sequence plots.
+`cograph` is suggested, not required, and renders the flow and
+transition plots.
 
 Method overview: [VaSSTra
 chapter](https://lamethods.org/book1/chapters/ch11-vasstra/ch11-vasstra.html).
@@ -142,14 +179,14 @@ The four steps
 [`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md) runs,
 for full control over each stage.
 
-- [`step1_states()`](https://sonsoles.me/vasstra/reference/step1_states.md)
-  : Step 1: Turn Variables into States
-- [`step2_sequences()`](https://sonsoles.me/vasstra/reference/step2_sequences.md)
-  : Step 2: Turn States into Sequences
-- [`step3_trajectories()`](https://sonsoles.me/vasstra/reference/step3_trajectories.md)
+- [`states()`](https://sonsoles.me/vasstra/reference/states.md) : Step
+  1: Turn Variables into States
+- [`sequences()`](https://sonsoles.me/vasstra/reference/sequences.md) :
+  Step 2: Turn States into Sequences
+- [`trajectories()`](https://sonsoles.me/vasstra/reference/trajectories.md)
   : Step 3: Turn Sequences into Trajectories
-- [`step4_describe()`](https://sonsoles.me/vasstra/reference/step4_describe.md)
-  : Step 4: Describe the Trajectories
+- [`describe()`](https://sonsoles.me/vasstra/reference/describe.md) :
+  Step 4: Describe the Trajectories
 
 ## Choosing and evaluating a model
 
@@ -185,6 +222,8 @@ networks and state-flow diagrams.
   : Plot a Clustering Evaluation
 - [`plot(`*`<vasstra_evaluations>`*`)`](https://sonsoles.me/vasstra/reference/plot.vasstra_evaluations.md)
   : Plot the Evaluations of a Complete Fit
+- [`plot(`*`<vasstra_model_evaluation>`*`)`](https://sonsoles.me/vasstra/reference/plot.vasstra_model_evaluation.md)
+  : Plot the Evaluation of a Model Engine
 - [`plot(`*`<vasstra_state_choices>`*`)`](https://sonsoles.me/vasstra/reference/plot.vasstra_state_choices.md)
   : Plot State-Clustering Choices
 - [`plot(`*`<vasstra_trajectory_choices>`*`)`](https://sonsoles.me/vasstra/reference/plot.vasstra_trajectory_choices.md)
@@ -197,6 +236,13 @@ networks and state-flow diagrams.
   : State Transition Network Centralities
 - [`flow_plot()`](https://sonsoles.me/vasstra/reference/flow_plot.md) :
   Plot State Flows Between Consecutive Time Points
+
+## Reporting the pipeline
+
+Read back what an analysis did and why.
+
+- [`report_methods()`](https://sonsoles.me/vasstra/reference/report_methods.md)
+  : Report the Pipeline a Fit Followed
 
 ## Labels and tidy output
 
@@ -219,6 +265,16 @@ Rename groups after inspection and extract tidy tables.
 - [`engagement`](https://sonsoles.me/vasstra/reference/engagement.md) :
   Longitudinal Student Engagement
 
+## Former names
+
+The step functions’ names before VaSSTra 0.5.0, kept for one release.
+
+- [`step1_states()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md)
+  [`step2_sequences()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md)
+  [`step3_trajectories()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md)
+  [`step4_describe()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md)
+  : Former Names of the Steps
+
 # Articles
 
 ### Get started
@@ -227,6 +283,10 @@ Rename groups after inspection and extract tidy tables.
   VaSSTra](https://sonsoles.me/vasstra/articles/get-started.md):
 - [VaSSTra Tutorial: Variables, States, Sequences,
   Trajectories](https://sonsoles.me/vasstra/articles/vasstra-tutorial.md):
+- [The four explicit
+  steps](https://sonsoles.me/vasstra/articles/explicit-steps.md):
+- [Engines: Mixture Models for States and
+  Trajectories](https://sonsoles.me/vasstra/articles/engines.md):
 - [Flow Plots](https://sonsoles.me/vasstra/articles/flow-plots.md):
 - [Plotting the
   results](https://sonsoles.me/vasstra/articles/plot-review.md):

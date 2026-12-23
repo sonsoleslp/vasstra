@@ -11,7 +11,7 @@ plot(
   colors = NULL,
   main = NULL,
   ...,
-  type = c("profile", "heatmap", "bars", "sizes", "variables", "all"),
+  type = c("profile", "heatmap", "bars", "sizes", "variables", "all", "sequences"),
   scale = c("standardized", "original"),
   by_time = TRUE
 )
@@ -43,11 +43,19 @@ plot(
 - type:
 
   One of `"profile"` (default), `"heatmap"`, `"bars"`, `"sizes"`,
-  `"variables"`, or `"all"` for a two-by-two overview of the first four.
-  `"variables"` draws grouped boxplots of the clustering indicators, one
-  panel per time point and one box per state within each indicator, so
-  it shows whether each indicator keeps separating the states at every
-  point rather than only on average.
+  `"variables"`, `"all"` for a two-by-two overview of the first four, or
+  `"sequences"`. `"variables"` draws grouped boxplots of the clustering
+  indicators, one panel per time point and one box per state within each
+  indicator, so it shows whether each indicator keeps separating the
+  states at every point rather than only on average. `"sequences"` is
+  latents' own sequence view
+  ([`latents::plot_sequences()`](https://pak.dynasite.org/latents/reference/latents-plots.html),
+  a ggplot), one row per subject and one block per trajectory, drawn
+  with this fit's state names, state order, palette and trajectory
+  names. It needs a two-level engine, because `lpa()` and `lca()` take
+  no subject;
+  [`plot.vasstra_sequences()`](https://sonsoles.me/vasstra/reference/plot.vasstra_sequences.md)
+  draws VaSSTra's own sequence views for any engine.
 
 - scale:
 
@@ -72,7 +80,8 @@ table of medians, invisibly.
 
 ``` r
 data("engagement", package = "VaSSTra")
-states <- step1_states(engagement, n_states = 3)
+states <- states(engagement, n_states = 3, lpa_model = "EEI",
+                  n_start = 5L)
 plot(states)
 
 plot(states, type = "sizes")

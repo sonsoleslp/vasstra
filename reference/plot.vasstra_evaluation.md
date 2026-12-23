@@ -4,7 +4,9 @@ Draws the selection curve, per-cluster silhouette widths, and cluster
 sizes for one
 [`evaluate()`](https://sonsoles.me/vasstra/reference/evaluate.md)
 result. The default `"summary"` layout places the three panels side by
-side.
+side. The evaluation of a mixture-model engine adds latents' own plots;
+see
+[`plot.vasstra_model_evaluation()`](https://sonsoles.me/vasstra/reference/plot.vasstra_model_evaluation.md).
 
 ## Usage
 
@@ -52,7 +54,8 @@ layout returns both the candidate and cluster tables.
 
 ``` r
 data("engagement", package = "VaSSTra")
-fit <- vasstra(engagement, n_states = 3, n_trajectories = 3)
+fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+               lpa_model = "EEI", n_start = 5L)
 evaluation <- evaluate(fit$trajectories)
 plot(evaluation)
 

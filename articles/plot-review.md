@@ -27,11 +27,11 @@ for the estimation methods.
 Every figure below is drawn from one fit, and to keep the gallery about
 the plots rather than the tuning, that fit is the fully automatic
 default: `vasstra(engagement)` detects the roles, selects the number of
-states and trajectories, and fits them. It settles on five states and
-three trajectories here, drawn in their discovery order on the default
-palette. Naming, reordering, and recolouring are shown in *Palette and
-state order* below; they change how a plot reads, not which plot each
-call draws.
+states and trajectories, and fits them. It settles on three states and
+two trajectories here, drawn from the lowest to the highest profile on
+the default palette. Naming, reordering, and recolouring are shown in
+*Palette and state order* below; they change how a plot reads, not which
+plot each call draws.
 
 ``` r
 
@@ -39,11 +39,8 @@ library(VaSSTra)
 data("engagement", package = "VaSSTra")
 
 fit <- vasstra(engagement)
-#> Selected n_states = 5 (lpa, bic = 19008.964); see `diagnostics$selection`.
-#> Registered S3 method overwritten by 'Nestimate':
-#>   method     from   
-#>   print.mcml cograph
-#> Selected n_trajectories = 3 (hamming + pam, silhouette = 0.222); see `diagnostics$selection`.
+#> Selected n_states = 3, lpa_model = "VEE" (lpa, bic = 15819.430); see `diagnostics$selection`.
+#> Selected n_trajectories = 2 (hamming + pam, silhouette = 0.349); see `diagnostics$selection`.
 ```
 
 ## State overview: profile + bars + heatmap + sizes
@@ -126,13 +123,13 @@ reports the raw indicators instead of the clustered (standardized) ones.
 ``` r
 
 head(state_descriptives(fit))
-#>     state                 variable   n mean   sd median  min   max
-#> 1 State 1      course_view_count_z 155 -1.3 0.57   -1.3 -2.8  0.57
-#> 2 State 1    forum_consume_count_z 155 -1.4 0.58   -1.4 -2.7  0.29
-#> 3 State 1 forum_contribute_count_z 155 -1.1 0.76   -1.2 -2.8  1.52
-#> 4 State 1     lecture_view_count_z 155 -1.0 0.79   -1.1 -2.5  1.58
-#> 5 State 1 course_view_regularity_z 155 -1.4 0.58   -1.3 -3.7 -0.33
-#> 6 State 1          session_count_z 155 -1.5 0.43   -1.5 -2.9 -0.75
+#>     state                 variable  n mean   sd median  min     max
+#> 1 State 1      course_view_count_z 85 -1.4 0.48   -1.3 -2.8 -0.5724
+#> 2 State 1    forum_consume_count_z 85 -1.4 0.55   -1.3 -2.7 -0.2197
+#> 3 State 1 forum_contribute_count_z 85 -1.3 0.59   -1.2 -2.8  0.0013
+#> 4 State 1     lecture_view_count_z 85 -1.3 0.51   -1.4 -2.5 -0.3099
+#> 5 State 1 course_view_regularity_z 85 -1.4 0.56   -1.3 -3.3 -0.1564
+#> 6 State 1          session_count_z 85 -1.4 0.53   -1.3 -2.6 -0.1943
 ```
 
 `by_time = TRUE` matches the faceted plot: it adds a `time` column and
@@ -141,13 +138,13 @@ reports the same statistics per state, indicator, and time point.
 ``` r
 
 head(state_descriptives(fit, by_time = TRUE))
-#>     state            variable time  n mean   sd median  min    max
-#> 1 State 1 course_view_count_z    1 25 -1.3 0.58   -1.3 -2.4 -0.057
-#> 2 State 1 course_view_count_z    2 16 -1.4 0.56   -1.5 -2.3  0.022
-#> 3 State 1 course_view_count_z    3 23 -1.4 0.60   -1.3 -2.6 -0.504
-#> 4 State 1 course_view_count_z    4 18 -1.2 0.75   -1.3 -2.3  0.568
-#> 5 State 1 course_view_count_z    5 16 -1.2 0.57   -1.2 -2.2 -0.420
-#> 6 State 1 course_view_count_z    6 18 -1.2 0.49   -1.2 -2.0  0.087
+#>     state            variable time  n mean   sd median  min   max
+#> 1 State 1 course_view_count_z    1 12 -1.4 0.42  -1.29 -2.2 -0.90
+#> 2 State 1 course_view_count_z    2 10 -1.4 0.49  -1.29 -2.3 -0.76
+#> 3 State 1 course_view_count_z    3  9 -1.5 0.48  -1.34 -2.4 -1.05
+#> 4 State 1 course_view_count_z    4  9 -1.4 0.57  -1.42 -2.3 -0.73
+#> 5 State 1 course_view_count_z    5  6 -1.1 0.49  -0.93 -2.0 -0.57
+#> 6 State 1 course_view_count_z    6 12 -1.2 0.41  -1.16 -2.0 -0.58
 ```
 
 ## Palette and state order
@@ -157,8 +154,8 @@ a palette on the fit (a named vector is matched by state and survives
 reordering and
 [`set_labels()`](https://sonsoles.me/vasstra/reference/set_labels.md)),
 and `state_order` fixes the order the states read in every plot
-(stacking, legends, transition and flow nodes), independent of the order
-the clusters were discovered in. Both are stored on the fit and reused
+(stacking, legends, transition and flow nodes), independent of the
+default low-to-high profile order. Both are stored on the fit and reused
 by every plot, so the styling is set once; a `colors` argument on an
 individual [`plot()`](https://rdrr.io/r/graphics/plot.default.html) call
 overrides them for that call alone.
@@ -169,10 +166,11 @@ fit_styled <- vasstra(
   engagement,
   state_labels = c("Disengaged", "Average", "Active"),
   state_order  = c("Active", "Average", "Disengaged"),
-  state_colors = c(Disengaged = "#D55E00", Average = "#0072B2", Active = "#009E73")
+  state_colors = c(Disengaged = "#E2A02C", Average = "#0565A6", Active = "#009469")
 )
 #> Using n_states = 3 to match the supplied labels.
-#> Selected n_trajectories = 3 (hamming + pam, silhouette = 0.435); see `diagnostics$selection`.
+#> Selected lpa_model = "VEE" (lpa, bic = 15819.430).
+#> Selected n_trajectories = 2 (hamming + pam, silhouette = 0.349); see `diagnostics$selection`.
 plot(fit_styled, type = "distribution")
 ```
 
@@ -181,7 +179,7 @@ plot(fit_styled, type = "distribution")
 ## All sequences: heatmap (default), distribution, index
 
 Every plot containing state sequences is rendered by
-[`Nestimate::sequence_plot()`](https://saqr.me/Nestimate/reference/sequence_plot.html).
+[`Nestimate::sequence_plot()`](https://pak.dynasite.org/Nestimate/reference/sequence_plot.html).
 The heatmap is the default view for the complete sequence set.
 
 ``` r
@@ -245,10 +243,11 @@ plot(fit, type = c("index", "distribution", "transition"))
 
 ## Evaluation panels
 
-`plot(evaluate(fit))` draws the selection curve, per-cluster silhouette
-widths, and group sizes for both clustering steps. The state and
-trajectory rows use distinct palettes, so the two groupings are not read
-as corresponding.
+`plot(evaluate(fit))` draws the silhouette across the compared counts,
+per-cluster silhouette widths, and group sizes for both clustering steps
+(the states themselves were chosen by BIC; see the latents criteria
+below). The state and trajectory rows use distinct palettes, so the two
+groupings are not read as corresponding.
 
 ``` r
 
@@ -257,10 +256,25 @@ plot(evaluate(fit))
 
 ![](plot-review_files/figure-html/evaluation-1.png)
 
+The states are a latent profile model fitted with latents, so the
+evaluation also carries latents’ own plots of the state step: the
+information criteria across the compared numbers of profiles here (and,
+with `type = "diagnostics"`, the classification diagnostics of the
+fitted model). The ring marks the lowest criterion, at three profiles,
+which is the fitted model here; four profiles and more are not eligible,
+because a profile would hold under 5 percent of the observations.
+
+``` r
+
+plot(evaluate(fit), type = "enumeration")
+```
+
+![](plot-review_files/figure-html/evaluation-latents-1.png)
+
 ## Choice comparisons across methods
 
-The explicit comparison draws a metric-aware plot, on the shared palette
-with light gridlines.
+The explicit comparison draws a metric-aware plot with light gridlines;
+colours are assigned to the groups shown, so a subset is recoloured.
 
 ``` r
 
@@ -314,9 +328,9 @@ negligible flows, and tuning a figure for a manuscript.
 ## Transition network (Nestimate builds, cograph draws)
 
 Node size is a transition-network centrality from
-[`Nestimate::net_centrality()`](https://saqr.me/Nestimate/reference/net_centrality.html);
+[`Nestimate::net_centrality()`](https://pak.dynasite.org/Nestimate/reference/net_centrality.html);
 the network comes from
-[`Nestimate::build_tna()`](https://saqr.me/Nestimate/reference/build_tna.html).
+[`Nestimate::build_tna()`](https://pak.dynasite.org/Nestimate/reference/build_tna.html).
 Drawn by
 [`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html);
 returns the tidy node table invisibly. The paired form places the
@@ -342,11 +356,9 @@ The centralities are also available as a tidy table:
 
 transition_centrality(fit)
 #>     state InStrength OutStrength
-#> 1 State 1       0.20        0.46
-#> 2 State 2       0.86        0.45
-#> 3 State 3       0.56        0.56
-#> 4 State 4       0.53        0.54
-#> 5 State 5       0.26        0.40
+#> 1 State 1      0.082        0.59
+#> 2 State 2      1.028        0.24
+#> 3 State 3      0.292        0.58
 ```
 
 See

@@ -31,13 +31,13 @@ series Lecture Notes in Educational Technology, 1169–1178.
     }
 
 Saqr M, López-Pernas S (2026). *VaSSTra: Simple Variables to States to
-Sequences to Trajectories*. R package version 0.4.0,
+Sequences to Trajectories*. R package version 0.5.0,
 <https://github.com/sonsoleslp/vasstra>.
 
     @Manual{vasstra-package,
       title = {{VaSSTra}: Simple Variables to States to Sequences to Trajectories},
       author = {Mohammed Saqr and Sonsoles López-Pernas},
       year = {2026},
-      note = {R package version 0.4.0},
+      note = {R package version 0.5.0},
       url = {https://github.com/sonsoleslp/vasstra},
     }

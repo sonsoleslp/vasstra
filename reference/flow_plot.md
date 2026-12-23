@@ -131,7 +131,8 @@ if (requireNamespace("cograph", quietly = TRUE)) {
   flow_plot(fit, group = "Trajectory 1")
 }
 #> Using n_states = 3 to match the supplied labels.
-#> Selected n_trajectories = 3 (hamming + pam, silhouette = 0.435); see `diagnostics$selection`.
+#> Selected lpa_model = "VEE" (lpa, bic = 15819.430).
+#> Selected n_trajectories = 2 (hamming + pam, silhouette = 0.349); see `diagnostics$selection`.
 
 # }
 ```

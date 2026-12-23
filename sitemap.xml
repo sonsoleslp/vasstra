@@ -2,6 +2,8 @@
 <url><loc>https://sonsoles.me/vasstra/404.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/LICENSE-text.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/articles/clustering-algorithms.html</loc></url>
+<url><loc>https://sonsoles.me/vasstra/articles/engines.html</loc></url>
+<url><loc>https://sonsoles.me/vasstra/articles/explicit-steps.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/articles/flow-plots.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/articles/get-started.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/articles/index.html</loc></url>
@@ -12,6 +14,7 @@
 <url><loc>https://sonsoles.me/vasstra/index.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/news/index.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/as.data.frame.vasstra.html</loc></url>
+<url><loc>https://sonsoles.me/vasstra/reference/describe.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/engagement.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/evaluate.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/fit_indices.html</loc></url>
@@ -23,22 +26,24 @@
 <url><loc>https://sonsoles.me/vasstra/reference/plot.vasstra.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/plot.vasstra_evaluation.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/plot.vasstra_evaluations.html</loc></url>
+<url><loc>https://sonsoles.me/vasstra/reference/plot.vasstra_model_evaluation.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/plot.vasstra_sequences.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/plot.vasstra_state_choices.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/plot.vasstra_states.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/plot.vasstra_trajectories.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/plot.vasstra_trajectory_choices.html</loc></url>
+<url><loc>https://sonsoles.me/vasstra/reference/report_methods.html</loc></url>
+<url><loc>https://sonsoles.me/vasstra/reference/sequences.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/set_labels.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/state_choices.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/state_descriptives.html</loc></url>
-<url><loc>https://sonsoles.me/vasstra/reference/step1_states.html</loc></url>
-<url><loc>https://sonsoles.me/vasstra/reference/step2_sequences.html</loc></url>
-<url><loc>https://sonsoles.me/vasstra/reference/step3_trajectories.html</loc></url>
-<url><loc>https://sonsoles.me/vasstra/reference/step4_describe.html</loc></url>
+<url><loc>https://sonsoles.me/vasstra/reference/states.html</loc></url>
+<url><loc>https://sonsoles.me/vasstra/reference/trajectories.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/trajectory_choices.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/transition_centrality.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/transition_plot.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/transition_table.html</loc></url>
+<url><loc>https://sonsoles.me/vasstra/reference/vasstra-former-names.html</loc></url>
 <url><loc>https://sonsoles.me/vasstra/reference/vasstra.html</loc></url>
 </urlset>
 

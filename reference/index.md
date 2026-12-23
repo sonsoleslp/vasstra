@@ -13,14 +13,14 @@ The four steps
 [`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md) runs,
 for full control over each stage.
 
-- [`step1_states()`](https://sonsoles.me/vasstra/reference/step1_states.md)
-  : Step 1: Turn Variables into States
-- [`step2_sequences()`](https://sonsoles.me/vasstra/reference/step2_sequences.md)
-  : Step 2: Turn States into Sequences
-- [`step3_trajectories()`](https://sonsoles.me/vasstra/reference/step3_trajectories.md)
+- [`states()`](https://sonsoles.me/vasstra/reference/states.md) : Step
+  1: Turn Variables into States
+- [`sequences()`](https://sonsoles.me/vasstra/reference/sequences.md) :
+  Step 2: Turn States into Sequences
+- [`trajectories()`](https://sonsoles.me/vasstra/reference/trajectories.md)
   : Step 3: Turn Sequences into Trajectories
-- [`step4_describe()`](https://sonsoles.me/vasstra/reference/step4_describe.md)
-  : Step 4: Describe the Trajectories
+- [`describe()`](https://sonsoles.me/vasstra/reference/describe.md) :
+  Step 4: Describe the Trajectories
 
 ## Choosing and evaluating a model
 
@@ -56,6 +56,8 @@ networks and state-flow diagrams.
   : Plot a Clustering Evaluation
 - [`plot(`*`<vasstra_evaluations>`*`)`](https://sonsoles.me/vasstra/reference/plot.vasstra_evaluations.md)
   : Plot the Evaluations of a Complete Fit
+- [`plot(`*`<vasstra_model_evaluation>`*`)`](https://sonsoles.me/vasstra/reference/plot.vasstra_model_evaluation.md)
+  : Plot the Evaluation of a Model Engine
 - [`plot(`*`<vasstra_state_choices>`*`)`](https://sonsoles.me/vasstra/reference/plot.vasstra_state_choices.md)
   : Plot State-Clustering Choices
 - [`plot(`*`<vasstra_trajectory_choices>`*`)`](https://sonsoles.me/vasstra/reference/plot.vasstra_trajectory_choices.md)
@@ -68,6 +70,13 @@ networks and state-flow diagrams.
   : State Transition Network Centralities
 - [`flow_plot()`](https://sonsoles.me/vasstra/reference/flow_plot.md) :
   Plot State Flows Between Consecutive Time Points
+
+## Reporting the pipeline
+
+Read back what an analysis did and why.
+
+- [`report_methods()`](https://sonsoles.me/vasstra/reference/report_methods.md)
+  : Report the Pipeline a Fit Followed
 
 ## Labels and tidy output
 
@@ -89,3 +98,13 @@ Rename groups after inspection and extract tidy tables.
 
 - [`engagement`](https://sonsoles.me/vasstra/reference/engagement.md) :
   Longitudinal Student Engagement
+
+## Former names
+
+The step functions’ names before VaSSTra 0.5.0, kept for one release.
+
+- [`step1_states()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md)
+  [`step2_sequences()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md)
+  [`step3_trajectories()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md)
+  [`step4_describe()`](https://sonsoles.me/vasstra/reference/vasstra-former-names.md)
+  : Former Names of the Steps

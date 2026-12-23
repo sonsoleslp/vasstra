@@ -32,17 +32,20 @@ fit <- vasstra(
   engagement,
   id   = "user_id",            # one row per subject and time point
   time = "sequence_position",  # the ordering column
-  state_labels = c("Disengaged", "Average", "Active")
+  n_states = 3, n_trajectories = 3
 )
-#> Using n_states = 3 to match the supplied labels.
-#> Selected n_trajectories = 3 (hamming + pam, silhouette = 0.435); see `diagnostics$selection`.
+#> Selected lpa_model = "VEE" (lpa, bic = 15819.430).
 ```
+
+The counts are named here so that this section stays about the roles;
+left out, they are chosen for you, which is the next section.
 
 `variables` was left out on purpose: the numeric columns that are not
 the `id` or `time` become the indicators (columns ending in `"_z"` are
 preferred when present, so a mix of raw and standardized columns picks
-the standardized set, as it does here). Name them to fit a specific
-subset. Here we keep only the three activity-volume indicators:
+the standardized set; on `engagement` the attached metadata names that
+same set). Name them when you want a particular subset, as here, where
+only the three activity-volume indicators are kept:
 
 ``` r
 
@@ -51,10 +54,9 @@ fit <- vasstra(
   id        = "user_id",
   time      = "sequence_position",
   variables = c("session_count_z", "total_duration_z", "active_days_z"),
-  state_labels = c("Disengaged", "Average", "Active")
+  n_states = 3, n_trajectories = 3
 )
-#> Using n_states = 3 to match the supplied labels.
-#> Selected n_trajectories = 3 (hamming + pam, silhouette = 0.422); see `diagnostics$selection`.
+#> Selected lpa_model = "EEE" (lpa, bic = 7020.937).
 ```
 
 Columns that follow a common convention are detected even without `id`
@@ -64,7 +66,7 @@ error asking you to supply that role. Two more notes: pass `time_levels`
 when `time` is a character or unordered factor so the chronology is
 explicit, and use `state` instead of `variables` when the data already
 carry a categorical state column (the analysis then starts at
-[`step2_sequences()`](https://sonsoles.me/vasstra/reference/step2_sequences.md)).
+[`sequences()`](https://sonsoles.me/vasstra/reference/sequences.md)).
 
 ## One call
 
@@ -72,38 +74,96 @@ carry a categorical state column (the analysis then starts at
 the subject, time, and indicator roles from the attached role metadata
 (or common column names), compares two through six states and
 trajectories, and fits the recommended counts. Every automated decision
-is reported as it is made and recorded inside the fit. Here three state
-labels fix three states; omit them and the state count is selected too.
+is reported as it is made and recorded inside the fit, so the whole
+analysis is one call with no arguments:
 
 ``` r
 
-fit <- vasstra(engagement, state_labels = c("Disengaged", "Average", "Active"))
-#> Using n_states = 3 to match the supplied labels.
-#> Selected n_trajectories = 3 (hamming + pam, silhouette = 0.435); see `diagnostics$selection`.
+fit <- vasstra(engagement)
+#> Selected n_states = 3, lpa_model = "VEE" (lpa, bic = 15819.430); see `diagnostics$selection`.
+#> Selected n_trajectories = 2 (hamming + pam, silhouette = 0.349); see `diagnostics$selection`.
 fit
 #> VaSSTra Analysis
-#>   142 subjects | 8 times | 3 states | 3 trajectories
-#>   hamming + pam | silhouette 0.435
+#>   142 subjects | 8 times | 3 states | 2 trajectories
+#>   hamming + pam | silhouette 0.349
+#>   report_methods() for the pipeline and every decision behind it
 ```
 
+Unnamed states are called `State 1` to `State k` in increasing order of
+their indicator profile, so `State 1` is the least active profile here
+and `State 3` the most;
+[`set_labels()`](https://sonsoles.me/vasstra/reference/set_labels.md)
+renames them after inspection, and `state_labels` names them in the
+call.
+
+That call made several decisions on your behalf, and the print above
+shows only their result.
+[`report_methods()`](https://sonsoles.me/vasstra/reference/report_methods.md)
+reads the whole pipeline back: the roles, every option that applied, and
+each automated choice with the criterion and the value that settled it.
+It is the quickest way to write a methods section, or to check that an
+analysis did what you assumed.
+
+``` r
+
+report_methods(fit)
+#> VaSSTra pipeline
+#> 
+#>   Data          142 subjects, 8 time points, 8 indicators
+#>   Roles         id = user_id, time = sequence_position
+#> 
+#>   Step 1  variables to states
+#>     engine         lpa                    (the default)
+#>     lpa_model      VEE                    (selected by BIC = 15819.43, compared 14 structures)
+#>     standardize    none                   (the default)
+#>     missing        median                 (the default)
+#>     n_states       3                      (selected by BIC = 15819.43, compared 2 to 6)
+#>     labels                                (the default)
+#> 
+#>   Step 2  states to sequences
+#>     aligned        142 sequences of length 8
+#>     gaps           none: every subject was observed at every time point
+#> 
+#>   Step 3  sequences to trajectories
+#>     dissimilarity  hamming                (the default)
+#>     method         pam                    (the default)
+#>     n_trajectories 2                      (selected by SILHOUETTE = 0.349, compared 2 to 6)
+#> 
+#>   Step 4  describing the trajectories
+#>     positive       none declared, so the exposure indices are NaN
+#>     negative       none declared
+#> 
+#>   Seed          123
+#>   Packages      VaSSTra 0.5.0, latents 1.1.9, Nestimate 1.2.0
+```
+
+Every setting carries its basis in brackets: *set by the call*, *fixed
+by the labels* when naming groups settled a count, *selected by* a
+criterion with the value that settled it, or *the default*.
+[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) on the
+report returns the same decisions, one row each, for a methods table.
+The step functions report this way too, so an analysis run step by step
+can be read back from its
+[`describe()`](https://sonsoles.me/vasstra/reference/describe.md)
+result.
+
 Name any decision to take it over; automation only fills what you omit.
-Labels are the shortest way to fix a count (three labels mean three
-states), and a candidate vector such as `n_states = 2:4` compares
-exactly those counts and fits the recommended one. Two more arguments
-control how states display everywhere: `state_order` fixes the order
-states appear in across every plot, and `state_colors` sets a state
-palette that is stored on the fit and reused by every plot.
+A candidate vector such as `n_states = 2:4` compares exactly those
+counts and fits the recommended one, and labels are the shortest way to
+fix a count, since three labels mean three groups. Two more arguments
+settle how the states display: `state_order` sets the order they read
+in, and `state_colors` sets their palette. Both are stored on the fit,
+so every plot, table and network follows them.
 
 ``` r
 
 fit <- vasstra(
   engagement,
-  state_labels = c("Disengaged", "Average", "Active"),
-  trajectory_labels = c("Mostly active", "Mostly average", "Mostly disengaged"),
+  trajectory_labels = c("Mostly average", "Mostly active"),
   dissimilarity = "lcs",
   cluster_method = "ward.D2",
-  positive_states = "Active",
-  negative_states = "Disengaged"
+  positive_states = "State 3",
+  negative_states = "State 1"
 )
 ```
 
@@ -113,7 +173,11 @@ fit <- vasstra(
 compares the fitted numbers of states and trajectories against the
 alternative counts and reports per-cluster quality. Printing shows both
 tables; plotting draws the selection curve, per-cluster silhouette
-widths, and group sizes.
+widths, and group sizes. Because the states here come from a latent
+profile model, the evaluation also carries latents’ own comparison and
+classification diagnostics: `plot(evaluation, type = "enumeration")` and
+`type = "diagnostics"` draw them (see the [Engines
+article](https://sonsoles.me/vasstra/articles/engines.html)).
 
 ``` r
 
@@ -133,66 +197,91 @@ The same verb works on a single step, with any candidate range:
 
 state_evaluation <- evaluate(fit$states, n_states = 2:5)
 summary(state_evaluation)
-#>        state   n proportion silhouette
-#> 1 Disengaged 266       0.23       0.32
-#> 2    Average 551       0.49       0.23
-#> 3     Active 319       0.28       0.26
+#>     state   n proportion silhouette
+#> 1 State 1  85      0.075       0.54
+#> 2 State 2 788      0.694       0.11
+#> 3 State 3 263      0.232      -0.15
 ```
 
 ## Tidy fit indices
 
 [`fit_indices()`](https://sonsoles.me/vasstra/reference/fit_indices.md)
 reports the fit statistics of the selected clustering as one tidy row,
-or one row per compared candidate with `compare = TRUE`. LPA models
-report the complete information-criterion family together with entropy
-and the extreme average posterior class probabilities; hard-clustering
-methods report their own objectives instead, and columns that do not
-apply are dropped.
+or one row per compared candidate with `compare = TRUE`. For a latent
+profile model these are latents’ tables unchanged: the complete
+information-criterion family, and with `compare = TRUE` the candidates’
+entropy and average posterior probabilities as well. Hard-clustering
+methods report their own objectives instead, with the columns that do
+not apply dropped.
 
 ``` r
 
 fit_indices(fit)
-#> VaSSTra fit indices: states (lpa)
-#>  n_states method lpa_model log_likelihood n_parameters   aic   bic sabic  caic
-#>         3    lpa       EEI          -9940           34 19949 20120 20012 20154
-#>    awe   clc   kic   icl entropy prob_min prob_max silhouette min_size max_size
-#>  20461 20145 19986 20384    0.89     0.94     0.96       0.26      266      551
-#>  size_ratio
-#>         2.1
+#> VaSSTra fit indices: states (lpa, from latents)
+#>  log_likelihood n_parameters   aic   kic bic_groups bic_individual sabic_groups
+#>           -7685           64 15497 15564      15819          15819        15616
+#>  sabic_individual caic_groups caic_individual awe_groups awe_individual
+#>             15616       15883           15883      17459          17459
+#>  icl_groups icl_individual clc_groups clc_individual
+#>       16816          16816      16366          16366
 fit_indices(fit, compare = TRUE)
-#> VaSSTra fit indices: states (lpa)
-#>  n_states method lpa_model log_likelihood n_parameters   aic   bic sabic  caic
-#>         2    lpa       EEI         -10752           25 21553 21679 21600 21704
-#>         3    lpa       EEI          -9940           34 19949 20120 20012 20154
-#>         4    lpa       EEI          -9530           43 19146 19362 19226 19405
-#>         5    lpa       EEI          -9322           52 18747 19009 18844 19061
-#>         6    lpa       EEI          -9086           61 18294 18601 18407 18662
-#>    awe   clc   kic   icl entropy prob_min prob_max silhouette min_size max_size
-#>  21930 21655 21581 21831    0.90     0.97     0.97       0.35      509      627
-#>  20461 20145 19986 20384    0.89     0.94     0.96       0.26      266      551
-#>  19794 19398 19192 19700    0.89     0.93     0.97       0.20      152      414
-#>  19531 19114 18802 19480    0.87     0.87     0.96       0.20      155      367
-#>  19213 18633 18358 19062    0.89     0.88     0.97       0.18       33      350
-#>  size_ratio eligible  best fitted
-#>         1.2     TRUE FALSE  FALSE
-#>         2.1     TRUE FALSE   TRUE
-#>         2.7     TRUE FALSE  FALSE
-#>         2.4     TRUE  TRUE  FALSE
-#>        10.6    FALSE FALSE  FALSE
+#> VaSSTra fit indices: states (lpa, from latents)
+#>  candidate n_profiles n_group_classes model log_likelihood n_parameters   aic
+#>  profiles2          2               1   VEE          -7735           54 15577
+#>  profiles3          3               1   VEE          -7685           64 15497
+#>  profiles4          4               1   VEE          -7654           74 15456
+#>  profiles5          5               1   VEE          -7634           84 15436
+#>  profiles6          6               1   VEE          -7602           94 15392
+#>    kic bic_groups bic_individual sabic_groups sabic_individual caic_groups
+#>  15634      15849          15849        15678            15678       15903
+#>  15564      15819          15819        15616            15616       15883
+#>  15533      15829          15829        15593            15593       15903
+#>  15523      15859          15859        15592            15592       15943
+#>  15489      15865          15865        15567            15567       15959
+#>  caic_individual awe_groups awe_individual icl_groups icl_individual clc_groups
+#>            15903      17232          17232      16690          16690      16310
+#>            15883      17459          17459      16816          16816      16366
+#>            15903      17529          17529      16786          16786      16266
+#>            15943      17796          17796      16953          16953      16362
+#>            15959      18232          18232      17288          17288      16627
+#>  clc_individual profile_entropy group_entropy avepp_min avepp_max avepp_mean
+#>           16310            0.47            NA      0.80      0.85       0.83
+#>           16366            0.60            NA      0.77      0.82       0.80
+#>           16266            0.70            NA      0.77      0.84       0.80
+#>           16362            0.70            NA      0.77      0.86       0.81
+#>           16627            0.65            NA      0.74      0.86       0.79
+#>  avepp_below group_avepp_min group_avepp_max group_avepp_mean group_avepp_below
+#>            0              NA              NA               NA                NA
+#>            2              NA              NA               NA                NA
+#>            2              NA              NA               NA                NA
+#>            1              NA              NA               NA                NA
+#>            4              NA              NA               NA                NA
+#>  converged boundary min_standardized_eigenvalue min_gaussian_mass
+#>       TRUE    FALSE                        0.06               362
+#>       TRUE    FALSE                        0.04                90
+#>       TRUE    FALSE                        0.03                26
+#>       TRUE    FALSE                        0.03                24
+#>       TRUE    FALSE                        0.03                19
+#>  n_best_replicated warnings error
+#>                  3           <NA>
+#>                  3           <NA>
+#>                  1           <NA>
+#>                  2           <NA>
+#>                  2           <NA>
 fit_indices(fit, step = "trajectories", compare = TRUE)
 #> VaSSTra fit indices: trajectories (hamming + pam)
 #>  n_trajectories dissimilarity method silhouette mean_within_distance min_size
-#>               2       hamming    pam       0.35                  4.0       47
-#>               3       hamming    pam       0.43                  3.0       32
-#>               4       hamming    pam       0.38                  2.8       15
-#>               5       hamming    pam       0.35                  2.7       15
-#>               6       hamming    pam       0.34                  2.5       12
+#>               2       hamming    pam       0.35                  3.2       27
+#>               3       hamming    pam       0.32                  3.0       22
+#>               4       hamming    pam       0.24                  2.8       21
+#>               5       hamming    pam       0.26                  2.5       13
+#>               6       hamming    pam       0.26                  2.4       13
 #>  max_size size_ratio eligible  best fitted
-#>        95        2.0     TRUE FALSE  FALSE
-#>        68        2.1     TRUE  TRUE   TRUE
-#>        59        3.9     TRUE FALSE  FALSE
-#>        54        3.6     TRUE FALSE  FALSE
-#>        40        3.3     TRUE FALSE  FALSE
+#>       115        4.3     TRUE  TRUE   TRUE
+#>        97        4.4     TRUE FALSE  FALSE
+#>        73        3.5     TRUE FALSE  FALSE
+#>        64        4.9     TRUE FALSE  FALSE
+#>        52        4.0     TRUE FALSE  FALSE
 ```
 
 ## Name groups after inspecting them
@@ -207,93 +296,78 @@ name.
 
 fit <- set_labels(
   fit,
-  trajectories = c("Mostly active", "Mostly average", "Mostly disengaged")
+  trajectories = c("Mostly average", "Mostly active")
 )
 summary(fit)
-#>          trajectory  n proportion mean_within_distance n_observed unique_states
-#> 1     Mostly active 42       0.30                  2.9          8           1.9
-#> 2    Mostly average 68       0.48                  3.1          8           2.0
-#> 3 Mostly disengaged 32       0.23                  3.0          8           1.8
+#>       trajectory   n proportion mean_within_distance n_observed unique_states
+#> 1 Mostly average 115       0.81                  3.1          8           2.0
+#> 2  Mostly active  27       0.19                  3.9          8           2.2
 #>   transitions entropy complexity volatility integrative_potential
-#> 1         1.9    0.42       0.33       0.45                   NaN
-#> 2         2.2    0.46       0.37       0.49                   NaN
-#> 3         2.1    0.43       0.35       0.45                   NaN
+#> 1         2.3    0.43       0.37       0.49                   NaN
+#> 2         3.0    0.62       0.51       0.58                   NaN
 #>   negative_exposure
 #> 1               NaN
 #> 2               NaN
-#> 3               NaN
 ```
 
-## The same analysis in four explicit steps
+The two exposure indices are `NaN` here because this fit declared no
+`positive_states` or `negative_states`; naming them in
+[`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md) fills
+both.
 
-Each step accepts the result of the previous step and also runs alone
-with the same automated defaults. Use the steps when intermediate
-results are needed, or when states come from another method.
+## Where to go next
 
-``` r
-
-states <- step1_states(engagement,
-                       labels = c("Disengaged", "Average", "Active"))
-#> Using n_states = 3 to match the supplied labels.
-sequences <- step2_sequences(states)
-trajectories <- step3_trajectories(sequences, n_trajectories = 3)
-description <- step4_describe(
-  trajectories,
-  positive_states = "Active",
-  negative_states = "Disengaged"
-)
-summary(description)
-#>     trajectory  n proportion mean_within_distance n_observed unique_states
-#> 1 Trajectory 1 42       0.30                  2.9          8           1.9
-#> 2 Trajectory 2 68       0.48                  3.1          8           2.0
-#> 3 Trajectory 3 32       0.23                  3.0          8           1.8
-#>   transitions entropy complexity volatility integrative_potential
-#> 1         1.9    0.42       0.33       0.45                  0.76
-#> 2         2.2    0.46       0.37       0.49                  0.12
-#> 3         2.1    0.43       0.35       0.45                  0.00
-#>   negative_exposure
-#> 1            0.0093
-#> 2            0.1185
-#> 3            0.7665
-```
-
-Existing states from LPA, LCA, or any other source enter at step 2: pass
-a data frame whose state column is detected automatically (or named with
-the `state` argument).
+[`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md) is a
+thin wrapper over four exported steps,
+[`states()`](https://sonsoles.me/vasstra/reference/states.md),
+[`sequences()`](https://sonsoles.me/vasstra/reference/sequences.md),
+[`trajectories()`](https://sonsoles.me/vasstra/reference/trajectories.md)
+and [`describe()`](https://sonsoles.me/vasstra/reference/describe.md),
+and each one runs on its own with these same defaults. Run them
+explicitly when you want the intermediate objects, when you want to swap
+a method between stages, or when the states already exist and the
+analysis should start at
+[`sequences()`](https://sonsoles.me/vasstra/reference/sequences.md):
+[`vignette("explicit-steps")`](https://sonsoles.me/vasstra/articles/explicit-steps.md)
+works through all four. A model fitted with latents can be passed as
+`engine`; see the [Engines
+article](https://sonsoles.me/vasstra/articles/engines.html).
 
 ## State plots
 
-State results support profile, bar, heatmap, and size plots without
-adding a plotting dependency, plus a combined overview.
+The fit keeps each step’s object, so plotting `fit$states` draws the
+state views: profile, bar, heatmap, size and per-variable plots, plus a
+combined overview, none of which needs a plotting dependency.
 
 ``` r
 
-plot(states, type = "all")
+plot(fit$states, type = "all")
 ```
 
 ![](get-started_files/figure-html/state-plots-1.png)
 
 ``` r
 
-plot(states, type = "profile")
+plot(fit$states, type = "profile")
 ```
 
 ![](get-started_files/figure-html/state-profile-1.png)
 
 ## Sequence and trajectory plots
 
-Every plot containing state sequences is rendered by Nestimate:
+Sequence index, distribution, and heatmap plots are rendered by
+Nestimate; flow and transition views use cograph:
 
 ``` r
 
-plot(trajectories, type = "index")
+plot(fit$trajectories, type = "index")
 ```
 
 ![](get-started_files/figure-html/sequence-plot-1.png)
 
 ``` r
 
-plot(trajectories, type = "distribution")
+plot(fit$trajectories, type = "distribution")
 ```
 
 ![](get-started_files/figure-html/sequence-plot-2.png)
@@ -336,8 +410,7 @@ plot(state_options, metric = "silhouette")
 chosen_states <- fit_state_choice(
   state_options,
   n_states = 3,
-  method = "kmeans",
-  labels = c("Disengaged", "Average", "Active")
+  method = "kmeans"
 )
 ```
 
@@ -347,14 +420,14 @@ candidate; `candidate_id` remains available for exact row selection.
 Average silhouette is the common diagnostic across all methods; larger
 values indicate better-separated groups. Recommendations identify the
 best eligible candidate separately for each method rather than declaring
-one algorithm universally best. LPA candidates are recommended by
-conventional BIC, with AIC, silhouette, or native mclust ICL available
-through `lpa_criterion`.
+one algorithm universally best. Model-engine candidates (LPA and the
+other latents engines) are recommended by BIC, with AIC, silhouette, or
+the negated ICL (larger is better) available through `lpa_criterion`.
 
 ``` r
 
 trajectory_options <- trajectory_choices(
-  step2_sequences(chosen_states),
+  sequences(chosen_states),
   n_trajectories = 2:4,
   dissimilarity = c("hamming", "lcs"),
   method = c("pam", "ward.D2")
@@ -376,10 +449,13 @@ Recommendations are made within each distance-method pair because mean
 within-trajectory distances are only comparable within one
 dissimilarity.
 
-States default to `mclust` latent profiles (`"EEI"`, tidyLPA model 1);
-base R supplies k-means and hierarchical clustering, `cluster` supplies
-PAM, CLARA, FANNY, and DIANA, and `Nestimate` supplies sequence
-distances, trajectory clustering, and plots. No `TraMineR` plotting path
-or dependency is required. See
-[`vignette("clustering-algorithms")`](https://sonsoles.me/vasstra/articles/clustering-algorithms.md)
-for the full list of state and trajectory methods.
+States default to latent profiles fitted with the `latents` package,
+under whichever covariance structure fits best, and `latents` supplies
+the other mixture-model engines too (see the [Engines
+article](https://sonsoles.me/vasstra/articles/engines.html)). Base R
+supplies k-means and hierarchical clustering, `cluster` supplies PAM,
+CLARA, FANNY and DIANA, and `Nestimate` supplies the sequence distances,
+the trajectory clustering and the sequence plots. No `TraMineR`
+dependency is required. The [Clustering algorithms
+article](https://sonsoles.me/vasstra/articles/clustering-algorithms.html)
+lists every state and trajectory method.

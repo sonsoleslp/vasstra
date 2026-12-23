@@ -2,9 +2,9 @@
 
 Draws states as nodes and transitions as directed edges, with node size
 encoding a centrality of the transition network. The network comes from
-[`Nestimate::build_tna()`](https://saqr.me/Nestimate/reference/build_tna.html)
+[`Nestimate::build_tna()`](https://pak.dynasite.org/Nestimate/reference/build_tna.html)
 and the centralities from
-[`Nestimate::net_centrality()`](https://saqr.me/Nestimate/reference/net_centrality.html);
+[`Nestimate::net_centrality()`](https://pak.dynasite.org/Nestimate/reference/net_centrality.html);
 [`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html)
 draws it, recognising the Nestimate object and applying TNA styling,
 node labels, and initial-probability donuts automatically.
@@ -68,14 +68,14 @@ transition_plot(x, ...)
 
   `"probability"` (default) uses row-normalized transition probabilities
   from
-  [`Nestimate::build_tna()`](https://saqr.me/Nestimate/reference/build_tna.html);
+  [`Nestimate::build_tna()`](https://pak.dynasite.org/Nestimate/reference/build_tna.html);
   `"count"` uses raw transition counts from
-  [`Nestimate::build_ftna()`](https://saqr.me/Nestimate/reference/build_ftna.html).
+  [`Nestimate::build_ftna()`](https://pak.dynasite.org/Nestimate/reference/build_ftna.html).
 
 - loops:
 
   Include self-transitions in the computation. Default `FALSE`, matching
-  [`Nestimate::net_centrality()`](https://saqr.me/Nestimate/reference/net_centrality.html).
+  [`Nestimate::net_centrality()`](https://pak.dynasite.org/Nestimate/reference/net_centrality.html).
 
 - size_range:
 
@@ -134,7 +134,8 @@ time-resolved movement.
 # \donttest{
 if (requireNamespace("cograph", quietly = TRUE)) {
   data("engagement", package = "VaSSTra")
-  fit <- vasstra(engagement, n_states = 3, n_trajectories = 3)
+  fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+                 lpa_model = "EEI", n_start = 5L)
   transition_plot(fit)
   transition_plot(fit, weights = "count", size = "OutStrength")
   transition_plot(fit, sequences = TRUE)

@@ -109,5 +109,6 @@ str(engagement)
 #>   ..$ standardize    : chr "none"
 #>   ..$ missing        : chr "median"
 #>   ..$ standardized_by: chr "course_id"
-states <- step1_states(engagement, n_states = 3)
+states <- states(engagement, n_states = 3, lpa_model = "EEI",
+                  n_start = 5L)
 ```

@@ -22,7 +22,7 @@ of *Learning Analytics Methods and Tutorials*, in this order:
 5.  Trajectories: groups of similar journeys.
 6.  Describing what the trajectories mean.
 7.  Relabeling without refitting.
-8.  Full control: explicit steps and grid comparisons.
+8.  Full control: grid comparisons.
 
 | Task | Verb |
 |----|----|
@@ -31,7 +31,7 @@ of *Learning Analytics Methods and Tutorials*, in this order:
 | Fit statistics | [`fit_indices()`](https://sonsoles.me/vasstra/reference/fit_indices.md) |
 | Rename groups | [`set_labels()`](https://sonsoles.me/vasstra/reference/set_labels.md) |
 | Tidy results | [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html), [`summary()`](https://rdrr.io/r/base/summary.html) |
-| Individual steps | [`step1_states()`](https://sonsoles.me/vasstra/reference/step1_states.md) … [`step4_describe()`](https://sonsoles.me/vasstra/reference/step4_describe.md) |
+| Individual steps | [`states()`](https://sonsoles.me/vasstra/reference/states.md) … [`describe()`](https://sonsoles.me/vasstra/reference/describe.md) |
 | Explicit grids | [`state_choices()`](https://sonsoles.me/vasstra/reference/state_choices.md), [`trajectory_choices()`](https://sonsoles.me/vasstra/reference/trajectory_choices.md) |
 
 ## 1. The complete analysis in one call
@@ -41,8 +41,10 @@ positions, with eight course-standardized indicators and attached role
 metadata, so no column plumbing is needed. The chapter’s substantive
 decision (three latent profiles named Disengaged, Average, and Active)
 is expressed entirely by the labels: three labels mean three states,
-estimated by latent profile analysis (mclust `"EEI"`, the chapter’s
-tidyLPA Model 1) because that is the default state method. The LCS
+estimated by latent profile analysis, the default state engine.
+`lpa_model` is pinned to the chapter’s covariance structure, latents
+`"EEI"` (tidyLPA Model 1); left out, it would be searched for and the
+best-fitting structure on these data is a different one. The LCS
 distance with Ward clustering follows the chapter’s trajectory analysis.
 
 ``` r
@@ -54,26 +56,25 @@ fit <- vasstra(
   engagement,
   state_labels = c("Disengaged", "Average", "Active"),
   state_colors = c(Disengaged = "#e01a4f", Average = "#FFDF3C", Active = "#28a41f"),
+  lpa_model = "EEI",
   dissimilarity = "lcs",
   cluster_method = "ward.D2",
   positive_states = "Active",
   negative_states = "Disengaged"
 )
 #> Using n_states = 3 to match the supplied labels.
-#> Registered S3 method overwritten by 'Nestimate':
-#>   method     from   
-#>   print.mcml cograph
-#> Selected n_trajectories = 3 (lcs + ward.D2, silhouette = 0.514); see `diagnostics$selection`.
+#> Selected n_trajectories = 3 (lcs + ward.D2, silhouette = 0.519); see `diagnostics$selection`.
 fit
 #> VaSSTra Analysis
 #>   142 subjects | 8 times | 3 states | 3 trajectories
-#>   lcs + ward.D2 | silhouette 0.514
+#>   lcs + ward.D2 | silhouette 0.519
+#>   report_methods() for the pipeline and every decision behind it
 ```
 
 `state_colors` pins the state palette on the fit, so every plot below is
 drawn on the chapter’s colours. A companion argument, `state_order`,
-fixes the order states read in every plot; here the discovery order is
-already low-to-high, so it is left at its default. Both are optional.
+fixes the order states read in every plot; the default order is already
+low-to-high, so it is left as it is. Both are optional.
 
 The one remaining automated decision, the number of trajectories, is
 reported in the message and stored with its full comparison table in the
@@ -82,6 +83,24 @@ labels out too (`vasstra(engagement)`) automates the state count as
 well; automation never selects a solution whose smallest group holds
 under five percent of observations, the conventional threshold below
 which latent classes are treated as spurious.
+
+### Does this reproduce the chapter?
+
+The method and its findings do. The three states and the three
+trajectories carry the chapter’s names and its descriptions: the
+disengaged group holds no Active observations at all, the average group
+records the most transitions (2.38 against 1.78 and 1.83), the entropy
+ordering of the chapter’s Figure 11.11 holds (0.40 and 0.37 against
+0.49), and the BIC elbow that chose three profiles is the largest drop
+in the series by more than a factor of two.
+
+The exact membership counts do not reproduce, and cannot. Running the
+chapter’s own code today, with its seed and its packages, gives 43, 64
+and 35 students against the 41, 69 and 32 it published, because
+`tidyLPA` and `mclust` have moved since. This package reaches a third
+split again. The state assignments agree with the chapter’s stack on 98%
+of observations (adjusted Rand index 0.94); the trajectories agree less
+(0.71), for the reason the next section describes.
 
 ## 2. Choosing and defending the number of states
 
@@ -97,46 +116,47 @@ per-group quality table for the fitted solution.
 evaluation <- evaluate(fit)
 evaluation
 #> VaSSTra clustering evaluation: states (lpa)
-#>   Fitted: 3 states | silhouette 0.260
+#>   Fitted: 3 states | silhouette 0.261
 #>   Candidates:
 #>  n_states method lpa_model silhouette      bic      aic classification_entropy
-#>         2    lpa       EEI      0.351 21679.00 21553.12                  0.903
-#>         3    lpa       EEI      0.260 20120.13 19948.93                  0.894
-#>         4    lpa       EEI      0.203 19362.24 19145.73                  0.893
-#>         5    lpa       EEI      0.197 19008.96 18747.13                  0.871
-#>         6    lpa       EEI      0.181 18600.79 18293.64                  0.887
+#>         2    lpa       EEI      0.351 21678.97 21553.09                  0.903
+#>         3    lpa       EEI      0.261 20119.53 19948.33                  0.894
+#>         4    lpa       EEI      0.203 19362.05 19145.53                  0.893
+#>         5    lpa       EEI      0.175 19007.44 18745.60                  0.902
+#>         6    lpa       EEI      0.180 18600.29 18293.14                  0.887
 #>  min_size max_size size_ratio eligible  best fitted
 #>       509      627      1.232     TRUE FALSE  FALSE
-#>       266      551      2.071     TRUE FALSE   TRUE
-#>       152      414      2.724     TRUE FALSE  FALSE
-#>       155      367      2.368     TRUE  TRUE  FALSE
-#>        33      350     10.606    FALSE FALSE  FALSE
+#>       258      549      2.128     TRUE FALSE   TRUE
+#>       152      416      2.737     TRUE  TRUE  FALSE
+#>        33      381     11.545    FALSE FALSE  FALSE
+#>        32      352     11.000    FALSE FALSE  FALSE
 #>   Fitted states:
 #>       state   n proportion silhouette
-#>  Disengaged 266      0.234      0.325
-#>     Average 551      0.485      0.229
-#>      Active 319      0.281      0.261
+#>  Disengaged 258      0.227      0.326
+#>     Average 549      0.483      0.232
+#>      Active 329      0.290      0.259
+#>   latents' own evaluation of the lpa model: as.data.frame(x, what = "enumeration" | "classification"), plot(x, type = "enumeration" | "diagnostics").
 #> 
 #> VaSSTra clustering evaluation: trajectories (lcs + ward.D2)
-#>   Fitted: 3 trajectories | silhouette 0.514
+#>   Fitted: 3 trajectories | silhouette 0.519
 #>   Candidates:
 #>  n_trajectories dissimilarity  method silhouette mean_within_distance min_size
-#>               2           lcs ward.D2      0.440                6.353       41
-#>               3           lcs ward.D2      0.514                4.541       28
-#>               4           lcs ward.D2      0.400                4.172       28
-#>               5           lcs ward.D2      0.370                3.918        8
-#>               6           lcs ward.D2      0.350                3.595        8
+#>               2           lcs ward.D2      0.456                6.230       41
+#>               3           lcs ward.D2      0.519                4.505       23
+#>               4           lcs ward.D2      0.376                4.155       23
+#>               5           lcs ward.D2      0.372                3.768       21
+#>               6           lcs ward.D2      0.402                3.512       11
 #>  max_size size_ratio eligible  best fitted
 #>       101      2.463     TRUE FALSE  FALSE
-#>        73      2.607     TRUE  TRUE   TRUE
-#>        43      1.536     TRUE FALSE  FALSE
-#>        43      5.375     TRUE FALSE  FALSE
-#>        43      5.375     TRUE FALSE  FALSE
+#>        78      3.391     TRUE  TRUE   TRUE
+#>        48      2.087     TRUE FALSE  FALSE
+#>        41      1.952     TRUE FALSE  FALSE
+#>        41      3.727     TRUE FALSE  FALSE
 #>   Fitted trajectories:
 #>    trajectory  n proportion mean_within_distance silhouette
-#>  Trajectory 1 41      0.289                4.259      0.581
-#>  Trajectory 2 73      0.514                4.961      0.440
-#>  Trajectory 3 28      0.197                3.857      0.609
+#>  Trajectory 1 41      0.289                3.990      0.622
+#>  Trajectory 2 78      0.549                5.171      0.411
+#>  Trajectory 3 23      0.162                3.162      0.701
 ```
 
 ``` r
@@ -147,72 +167,119 @@ plot(evaluation)
 ![](vasstra-tutorial_files/figure-html/evaluate-plot-1.png)
 
 The two rows of panels answer different questions. The trajectory
-selection curve peaks at the fitted three groups (silhouette 0.51
-against 0.44 and 0.40 for two and four), so the automated choice is also
+selection curve peaks at the fitted three groups (silhouette 0.52
+against 0.46 and 0.38 for two and four), so the automated choice is also
 the local optimum, the strongest position a selection can be in. The
 state curve instead *declines* from two: with LPA the count was fixed by
 the three labels, and the panel makes the cost of that substantive
 choice visible (0.26 at three against 0.35 at two) instead of hiding it.
 The silhouette-by-group bars then locate where cohesion comes from: the
-two flanking groups are the most compact (0.58 and 0.61), while the
-large middle trajectory (0.44) is the first place to look when judging
+two flanking groups are the most compact (0.62 and 0.70), while the
+large middle trajectory (0.41) is the first place to look when judging
 whether three groups over-merge distinct journeys.
+
+The states are a latent profile model fitted with latents, so their
+evaluation also carries latents’ own view of the same comparison: its
+information criteria across the candidate numbers of profiles, and the
+classification diagnostics of the fitted model.
+
+``` r
+
+plot(evaluation, type = "enumeration")
+```
+
+![](vasstra-tutorial_files/figure-html/evaluate-latents-1.png)
+
+BIC keeps falling through all five candidates (two to six profiles, from
+21679 to 18600), with no elbow, and the fitted model classifies sharply:
+relative entropy 0.894, and even the least certain profile assigns its
+members with an average posterior of 0.945.
 
 For the model-based evidence reviewers expect,
 [`fit_indices()`](https://sonsoles.me/vasstra/reference/fit_indices.md)
-returns the complete information-criterion family as one tidy row: the
-same content as tidyLPA’s fit table, plus the classification-quality
-columns that usually have to be assembled by hand.
+returns latents’ complete information-criterion family as one tidy row:
+the same content as tidyLPA’s fit table, under latents’ `_groups` and
+`_individual` conventions (the same BIC here, since this single-level
+model counts the 1136 observations either way).
 
 ``` r
 
 fit_indices(fit)
-#> VaSSTra fit indices: states (lpa)
-#>  n_states method lpa_model log_likelihood n_parameters      aic      bic
-#>         3    lpa       EEI       -9940.47           34 19948.93 20120.13
-#>     sabic     caic      awe      clc      kic      icl entropy prob_min
-#>  20012.14 20154.13 20461.33 20144.89 19985.93 20384.09   0.894    0.945
-#>  prob_max silhouette min_size max_size size_ratio
-#>     0.956       0.26      266      551       2.07
+#> VaSSTra fit indices: states (lpa, from latents)
+#>  log_likelihood n_parameters      aic      kic bic_groups bic_individual
+#>        -9940.17           34 19948.33 19985.33   20119.53       20119.53
+#>  sabic_groups sabic_individual caic_groups caic_individual awe_groups
+#>      20011.54         20011.54    20153.53        20153.53   20725.76
+#>  awe_individual icl_groups icl_individual clc_groups clc_individual
+#>        20725.76   20384.56       20384.56   20145.36       20145.36
 ```
 
-Three of these numbers carry the interpretation. Entropy (0.89) says the
-posterior classification is sharp overall. `prob_min` (0.94) says even
-the *worst* class assigns its members with high confidence. Entropy
-summarizes the whole matrix and `prob_min` guards its weakest class, so
-reporting both prevents a good average from hiding a bad class. The
-criterion family (AIC through ICL) is there for the comparison table:
+With `compare = TRUE` it returns latents’ candidate table, which adds
+the classification-quality columns that usually have to be assembled by
+hand. Two of them carry the interpretation. `profile_entropy` (0.89)
+says the posterior classification is sharp overall. `avepp_min` (0.94)
+says even the *worst* class assigns its members with high confidence.
+Entropy summarizes the whole matrix and `avepp_min` guards its weakest
+class, so reporting both prevents a good average from hiding a bad
+class. The criterion family (AIC through CLC) is there for the
+comparison:
 
 ``` r
 
 fit_indices(fit, compare = TRUE)
-#> VaSSTra fit indices: states (lpa)
-#>  n_states method lpa_model log_likelihood n_parameters      aic      bic
-#>         2    lpa       EEI      -10751.56           25 21553.12 21679.00
-#>         3    lpa       EEI       -9940.47           34 19948.93 20120.13
-#>         4    lpa       EEI       -9529.86           43 19145.73 19362.25
-#>         5    lpa       EEI       -9321.57           52 18747.13 19008.96
-#>         6    lpa       EEI       -9085.82           61 18293.64 18600.79
-#>     sabic     caic      awe      clc      kic      icl entropy prob_min
-#>  21599.59 21704.00 21929.88 21655.20 21581.12 21831.08   0.903    0.973
-#>  20012.14 20154.13 20461.33 20144.89 19985.93 20384.09   0.894    0.945
-#>  19225.66 19405.25 19793.76 19397.81 19191.73 19700.33   0.893    0.928
-#>  18843.80 19060.96 19530.80 19113.95 18802.13 19479.79   0.871    0.873
-#>  18407.04 18661.79 19212.95 18633.20 18357.64 19062.35   0.887    0.876
-#>  prob_max silhouette min_size max_size size_ratio eligible  best fitted
-#>     0.975      0.351      509      627       1.23     TRUE FALSE  FALSE
-#>     0.956      0.260      266      551       2.07     TRUE FALSE   TRUE
-#>     0.969      0.203      152      414       2.72     TRUE FALSE  FALSE
-#>     0.964      0.197      155      367       2.37     TRUE  TRUE  FALSE
-#>     0.973      0.181       33      350      10.61    FALSE FALSE  FALSE
+#> VaSSTra fit indices: states (lpa, from latents)
+#>  candidate n_profiles n_group_classes model log_likelihood n_parameters
+#>  profiles2          2               1   EEI      -10751.54           25
+#>  profiles3          3               1   EEI       -9940.17           34
+#>  profiles4          4               1   EEI       -9529.77           43
+#>  profiles5          5               1   EEI       -9320.80           52
+#>  profiles6          6               1   EEI       -9085.57           61
+#>       aic      kic bic_groups bic_individual sabic_groups sabic_individual
+#>  21553.09 21581.09   21678.97       21678.97     21599.56         21599.56
+#>  19948.33 19985.33   20119.53       20119.53     20011.54         20011.54
+#>  19145.53 19191.53   19362.05       19362.05     19225.47         19225.47
+#>  18745.60 18800.60   19007.44       19007.44     18842.27         18842.27
+#>  18293.14 18357.14   18600.29       18600.29     18406.53         18406.53
+#>  caic_groups caic_individual awe_groups awe_individual icl_groups
+#>     21703.97        21703.97   22082.14       22082.14   21831.25
+#>     20153.53        20153.53   20725.76       20725.76   20384.56
+#>     19405.05        19405.05   20131.85       20131.85   19700.33
+#>     19059.44        19059.44   19886.96       19886.96   19365.12
+#>     18661.29        18661.29   19673.79       19673.79   19061.64
+#>  icl_individual clc_groups clc_individual profile_entropy group_entropy
+#>        21831.25   21655.37       21655.37            0.90            NA
+#>        20384.56   20145.36       20145.36            0.89            NA
+#>        19700.33   19397.82       19397.82            0.89            NA
+#>        19365.12   18999.29       18999.29            0.90            NA
+#>        19061.64   18632.49       18632.49            0.89            NA
+#>  avepp_min avepp_max avepp_mean avepp_below group_avepp_min group_avepp_max
+#>       0.97      0.97       0.97           0              NA              NA
+#>       0.94      0.95       0.95           0              NA              NA
+#>       0.93      0.97       0.94           0              NA              NA
+#>       0.92      0.98       0.95           0              NA              NA
+#>       0.88      0.98       0.93           0              NA              NA
+#>  group_avepp_mean group_avepp_below converged boundary
+#>                NA                NA      TRUE    FALSE
+#>                NA                NA      TRUE    FALSE
+#>                NA                NA      TRUE    FALSE
+#>                NA                NA      TRUE    FALSE
+#>                NA                NA      TRUE    FALSE
+#>  min_standardized_eigenvalue min_gaussian_mass n_best_replicated warnings error
+#>                         0.40            511.86                25           <NA>
+#>                         0.24            259.43                25           <NA>
+#>                         0.16            157.47                25           <NA>
+#>                         0.13             33.84                 7           <NA>
+#>                         0.13             33.09                25           <NA>
 ```
 
-Every criterion keeps falling through six classes, a nearly linear
-decline with no elbow. This is precisely why the chapter’s three
-profiles rest on interpretability and the classification-quality columns
-rather than on a BIC minimum. The table makes that argument honest: the
-`best` flag marks what pure criteria would pick, `fitted` marks what was
-chosen, and the two need not agree.
+Every criterion keeps falling through six classes, steeply at first and
+then more slowly, but never reaching a minimum. This is precisely why
+the chapter’s three profiles rest on interpretability and the
+classification-quality columns rather than on a BIC minimum. The
+evaluation’s candidate table makes that argument honest: the `best` flag
+marks what the criterion picks among eligible solutions (five profiles
+here; six fails the five-percent floor), `fitted` marks what was chosen,
+and the two need not agree.
 
 ## 3. Understanding what the states are
 
@@ -235,7 +302,7 @@ is exactly what justifies ordered labels. The bars carry the same means
 but grouped by indicator, which is the view for spotting whether any
 single indicator breaks the ordering (none does). The heatmap adds the
 exact magnitudes the lines only sketch: Disengaged is most extreme on
-session count (−1.27) and least on lecture views (−0.81). The sizes
+session count (−1.29) and least on lecture views (−0.84). The sizes
 panel grounds prevalence: Average is the plurality (48%), and no state
 is rare enough to question.
 
@@ -256,8 +323,9 @@ plot(fit, which = "sequences")
 Two further views split the temporal question the heatmap compresses.
 The distribution answers the *aggregate* question (does the composition
 of the cohort drift over the eight positions), while the index plot
-answers the *individual* one on a fixed subject order. The distinction
-matters because a flat distribution can hide heavy individual churn.
+answers the *individual* one, row by row in the heatmap’s similarity
+order. The distinction matters because a flat distribution can hide
+heavy individual churn.
 
 ``` r
 
@@ -276,7 +344,7 @@ plot(fit, which = "sequences", type = "index")
 ## 5. Trajectories: groups of similar journeys
 
 Grouping the sequences (LCS distance, Ward linkage) yields three
-trajectories of 41, 73, and 28 students. The grouped index plot is the
+trajectories of 41, 78, and 23 students. The grouped index plot is the
 core evidence that the groups mean something: one group is dominated by
 Active rows throughout, one by Disengaged, and the largest mixes Average
 with excursions. These are visibly different journeys, not arbitrary
@@ -339,23 +407,23 @@ per trajectory.
 
 as.data.frame(fit, unit = "trajectory")
 #>          trajectory  n proportion mean_within_distance n_observed unique_states
-#> 1     Mostly active 41  0.2887324             4.258537          8      1.878049
-#> 2    Mostly average 73  0.5140845             4.961187          8      1.986301
-#> 3 Mostly disengaged 28  0.1971831             3.857143          8      1.821429
+#> 1     Mostly active 41  0.2887324             3.990244          8      1.853659
+#> 2    Mostly average 78  0.5492958             5.171495          8      2.000000
+#> 3 Mostly disengaged 23  0.1619718             3.162055          8      1.826087
 #>   transitions   entropy complexity volatility integrative_potential
-#> 1    1.829268 0.4189906  0.3251220  0.4436702             0.7696477
-#> 2    2.328767 0.4736884  0.3865300  0.4973907             0.1149163
-#> 3    1.892857 0.3978570  0.3246998  0.4387755             0.0000000
+#> 1    1.780488 0.4027585  0.3146649  0.4361208             0.7940379
+#> 2    2.384615 0.4860182  0.3972898  0.5036630             0.1103989
+#> 3    1.826087 0.3719437  0.3067999  0.4347826             0.0000000
 #>   negative_exposure
-#> 1       0.009485095
-#> 2       0.131659056
-#> 3       0.820436508
+#> 1       0.005420054
+#> 2       0.160968661
+#> 3       0.838164251
 ```
 
 The two time-weighted columns exist because `positive_states` and
 `negative_states` were declared in the fit: integrative potential is the
 late-weighted share of time in Active, negative exposure the same for
-Disengaged. Here they separate the groups almost completely (0.77 versus
+Disengaged. Here they separate the groups almost completely (0.79 versus
 0.11 versus 0.00 for integrative potential). Later time points count
 more, so these indices read as *where the student is heading*, which raw
 state proportions cannot say. Entropy and transition counts add the
@@ -374,14 +442,14 @@ head(as.data.frame(fit))
 #> 2 D7E3D0DC     Mostly active          8             3           4 0.8194484
 #> 3 2926CF64 Mostly disengaged          8             1           0 0.0000000
 #> 4 985AFF35 Mostly disengaged          8             2           2 0.6021808
-#> 5 F89100C7     Mostly active          8             3           4 0.8868595
+#> 5 F89100C7    Mostly average          8             2           3 0.6309298
 #> 6 AB944042 Mostly disengaged          8             2           2 0.3429510
 #>   complexity volatility integrative_potential negative_exposure
 #> 1  0.6497440  0.7142857             0.4166667        0.08333333
 #> 2  0.6842925  0.7857143             0.5833333        0.08333333
 #> 3  0.0000000  0.1666667             0.0000000        1.00000000
 #> 4  0.4147911  0.4761905             0.0000000        0.55555556
-#> 5  0.7118826  0.7857143             0.3888889        0.19444444
+#> 5  0.5199985  0.5476190             0.3888889        0.00000000
 #> 6  0.3130271  0.4761905             0.0000000        0.88888889
 ```
 
@@ -409,45 +477,44 @@ The named trajectories now flow through every summary of the fit:
 
 summary(fit)
 #>          trajectory  n proportion mean_within_distance n_observed unique_states
-#> 1     Mostly active 41  0.2887324             4.258537          8      1.878049
-#> 2    Mostly average 73  0.5140845             4.961187          8      1.986301
-#> 3 Mostly disengaged 28  0.1971831             3.857143          8      1.821429
+#> 1     Mostly active 41  0.2887324             3.990244          8      1.853659
+#> 2    Mostly average 78  0.5492958             5.171495          8      2.000000
+#> 3 Mostly disengaged 23  0.1619718             3.162055          8      1.826087
 #>   transitions   entropy complexity volatility integrative_potential
-#> 1    1.829268 0.4189906  0.3251220  0.4436702             0.7696477
-#> 2    2.328767 0.4736884  0.3865300  0.4973907             0.1149163
-#> 3    1.892857 0.3978570  0.3246998  0.4387755             0.0000000
+#> 1    1.780488 0.4027585  0.3146649  0.4361208             0.7940379
+#> 2    2.384615 0.4860182  0.3972898  0.5036630             0.1103989
+#> 3    1.826087 0.3719437  0.3067999  0.4347826             0.0000000
 #>   negative_exposure
-#> 1       0.009485095
-#> 2       0.131659056
-#> 3       0.820436508
+#> 1       0.005420054
+#> 2       0.160968661
+#> 3       0.838164251
 ```
 
-## 8. Full control: explicit steps and grid comparisons
+## 8. Full control: grid comparisons
 
-Everything above is also four explicit steps, each with the same
-automated defaults. This is the route to take when intermediate objects
-are needed, when states come from another method (enter at
-[`step2_sequences()`](https://sonsoles.me/vasstra/reference/step2_sequences.md)
-with a state column), or when the method itself is under comparison:
-
-``` r
-
-states <- step1_states(engagement, n_states = 3)
-sequences <- step2_sequences(states)
-trajectories <- step3_trajectories(sequences, dissimilarity = "lcs",
-                                   method = "ward.D2")
-description <- step4_describe(trajectories, positive_states = "Active",
-                              negative_states = "Disengaged")
-```
+Everything above is also four explicit steps,
+[`states()`](https://sonsoles.me/vasstra/reference/states.md),
+[`sequences()`](https://sonsoles.me/vasstra/reference/sequences.md),
+[`trajectories()`](https://sonsoles.me/vasstra/reference/trajectories.md)
+and [`describe()`](https://sonsoles.me/vasstra/reference/describe.md),
+each with the same automated defaults. That is the route to take when
+intermediate objects are needed, when states come from another method
+(enter at
+[`sequences()`](https://sonsoles.me/vasstra/reference/sequences.md) with
+a state column), or when a method between stages is under comparison;
+[`vignette("explicit-steps")`](https://sonsoles.me/vasstra/articles/explicit-steps.md)
+runs the four one at a time and inspects each result.
 
 When the clustering method is itself in question,
 [`state_choices()`](https://sonsoles.me/vasstra/reference/state_choices.md)
 and
 [`trajectory_choices()`](https://sonsoles.me/vasstra/reference/trajectory_choices.md)
-fit the full grid and return one tidy row per candidate. Nothing is
-selected silently. Recommendations are marked within each method
-(silhouette for hard clustering, BIC for LPA, since model-based criteria
-only compare within LPA), and the inspected candidate is fitted with
+fit the full grid and return one tidy row per candidate (the print lists
+the recommended ones; [`summary()`](https://rdrr.io/r/base/summary.html)
+gives the full table). Nothing is selected silently. Recommendations are
+marked within each method (silhouette for hard clustering, BIC for LPA,
+since model-based criteria only compare within LPA), and the inspected
+candidate is fitted with
 [`fit_state_choice()`](https://sonsoles.me/vasstra/reference/fit_state_choice.md):
 
 ``` r
@@ -458,11 +525,11 @@ state_options
 #> VaSSTra state choices
 #>   6 candidates | 6 successful | 2 recommended
 #>  candidate_id n_states method lpa_model recommendation_criterion silhouette
-#>             3        4    lpa       EEI                      bic  0.2028840
-#>             4        2 kmeans      <NA>               silhouette  0.3519794
+#>             1        2 kmeans      <NA>               silhouette  0.3519794
+#>             6        4    lpa       EEI                      bic  0.2031976
 #>       bic min_size eligible
-#>  19362.25      152     TRUE
 #>        NA      519     TRUE
+#>  19362.05      152     TRUE
 plot(state_options, metric = "silhouette")
 ```
 

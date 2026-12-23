@@ -62,7 +62,8 @@ The tidy candidate data used in the plot, invisibly.
 
 ``` r
 data("engagement", package = "VaSSTra")
-sequences <- step2_sequences(step1_states(engagement, n_states = 3))
+sequences <- sequences(states(engagement, n_states = 3,
+                               lpa_model = "EEI", n_start = 5L))
 options <- trajectory_choices(sequences, n_trajectories = 2:4)
 plot(options)
 ```

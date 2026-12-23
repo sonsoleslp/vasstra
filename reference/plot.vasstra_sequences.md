@@ -1,7 +1,7 @@
 # Plot VaSSTra State Sequences with Nestimate
 
 Delegates sequence index, distribution, and heatmap rendering to
-[`Nestimate::sequence_plot()`](https://saqr.me/Nestimate/reference/sequence_plot.html).
+[`Nestimate::sequence_plot()`](https://pak.dynasite.org/Nestimate/reference/sequence_plot.html).
 
 ## Usage
 
@@ -41,7 +41,7 @@ plot(
 - sort:
 
   Sequence ordering passed to
-  [`Nestimate::sequence_plot()`](https://saqr.me/Nestimate/reference/sequence_plot.html).
+  [`Nestimate::sequence_plot()`](https://pak.dynasite.org/Nestimate/reference/sequence_plot.html).
 
 - na:
 
@@ -51,12 +51,12 @@ plot(
 - ...:
 
   Additional arguments passed to
-  [`Nestimate::sequence_plot()`](https://saqr.me/Nestimate/reference/sequence_plot.html).
+  [`Nestimate::sequence_plot()`](https://pak.dynasite.org/Nestimate/reference/sequence_plot.html).
 
 ## Value
 
 The value returned by
-[`Nestimate::sequence_plot()`](https://saqr.me/Nestimate/reference/sequence_plot.html).
+[`Nestimate::sequence_plot()`](https://pak.dynasite.org/Nestimate/reference/sequence_plot.html).
 
 ## See also
 
@@ -66,8 +66,16 @@ alluvial and individual flow views.
 ## Examples
 
 ``` r
-data("engagement", package = "VaSSTra")
-fit <- vasstra(engagement, n_states = 3, n_trajectories = 3)
+# Drawing every aligned sequence takes longer than the fit does, so a
+# small panel keeps this quick; it reads the same on a real cohort.
+set.seed(1)
+data <- expand.grid(student = 1:14, course = 1:4)
+level <- rep(c(2, 9, 16), length.out = nrow(data))
+data$views <- level + rnorm(nrow(data), sd = 0.4)
+data$duration <- level * 3 + rnorm(nrow(data), sd = 0.4)
+fit <- vasstra(data, n_states = 3, n_trajectories = 3,
+               lpa_model = "EEI", n_start = 5L)
+#> Detected id = "student", time = "course", variables = 2 numeric indicators.
 plot(fit$sequences)
 
 plot(fit$sequences, type = "distribution")

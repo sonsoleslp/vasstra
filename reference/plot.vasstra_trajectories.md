@@ -1,7 +1,7 @@
 # Plot VaSSTra Trajectories with Nestimate
 
 Delegates grouped sequence index, distribution, and heatmap rendering to
-[`Nestimate::sequence_plot()`](https://saqr.me/Nestimate/reference/sequence_plot.html)
+[`Nestimate::sequence_plot()`](https://pak.dynasite.org/Nestimate/reference/sequence_plot.html)
 and per-trajectory transition networks to
 [`transition_plot()`](https://sonsoles.me/vasstra/reference/transition_plot.md).
 
@@ -48,7 +48,7 @@ plot(
 - sort:
 
   Sequence ordering passed to
-  [`Nestimate::sequence_plot()`](https://saqr.me/Nestimate/reference/sequence_plot.html).
+  [`Nestimate::sequence_plot()`](https://pak.dynasite.org/Nestimate/reference/sequence_plot.html).
   The default is `"start"` for robust within-trajectory index plots,
   including trajectories containing one sequence.
 
@@ -60,14 +60,14 @@ plot(
 - ...:
 
   Additional arguments passed to the sequence panels
-  ([`Nestimate::sequence_plot()`](https://saqr.me/Nestimate/reference/sequence_plot.html)).
+  ([`Nestimate::sequence_plot()`](https://pak.dynasite.org/Nestimate/reference/sequence_plot.html)).
   In the grid, `legend = "none"` or `legend = FALSE` suppresses the
   shared bottom legend.
 
 ## Value
 
 For a single view, the value returned by
-[`Nestimate::sequence_plot()`](https://saqr.me/Nestimate/reference/sequence_plot.html).
+[`Nestimate::sequence_plot()`](https://pak.dynasite.org/Nestimate/reference/sequence_plot.html).
 For the grid, `NULL` invisibly.
 
 ## Details
@@ -92,7 +92,8 @@ for a single transition network.
 
 ``` r
 data("engagement", package = "VaSSTra")
-fit <- vasstra(engagement, n_states = 3, n_trajectories = 3)
+fit <- vasstra(engagement, n_states = 3, n_trajectories = 3,
+               lpa_model = "EEI", n_start = 5L)
 plot(fit$trajectories)
 
 plot(fit$trajectories, type = "distribution")

@@ -1,11 +1,10 @@
 # Run the Complete VaSSTra Workflow
 
 A one-call wrapper around
-[`step1_states()`](https://sonsoles.me/vasstra/reference/step1_states.md),
-[`step2_sequences()`](https://sonsoles.me/vasstra/reference/step2_sequences.md),
-[`step3_trajectories()`](https://sonsoles.me/vasstra/reference/step3_trajectories.md),
-and
-[`step4_describe()`](https://sonsoles.me/vasstra/reference/step4_describe.md).
+[`states()`](https://sonsoles.me/vasstra/reference/states.md),
+[`sequences()`](https://sonsoles.me/vasstra/reference/sequences.md),
+[`trajectories()`](https://sonsoles.me/vasstra/reference/trajectories.md),
+and [`describe()`](https://sonsoles.me/vasstra/reference/describe.md).
 Every argument has a working default, so `vasstra(data)` runs a complete
 analysis: subject, time, and indicator roles come from explicit
 arguments, attached role metadata, or common column names, and the
@@ -44,9 +43,9 @@ vasstra(
   omega = 1,
   n_start = 25L,
   seed = 123L,
-  state_method = c("lpa", "kmeans", "pam", "clara", "fanny", "diana", "ward.D2",
-    "ward.D", "complete", "average", "single", "mcquitty", "median", "centroid"),
-  lpa_model = "EEI"
+  engine = NULL,
+  lpa_model = "auto",
+  state_method = NULL
 )
 ```
 
@@ -68,9 +67,9 @@ vasstra(
 
 - variables:
 
-  Numeric state indicators. Use either `variables` or `state`, but not
-  both. When both are omitted, the numeric non-role columns are used
-  (columns ending in `_z` are preferred when present).
+  State indicators. Use either `variables` or `state`, but not both.
+  When both are omitted, the numeric non-role columns are used (columns
+  ending in `_z` are preferred when present).
 
 - state:
 
@@ -87,7 +86,8 @@ vasstra(
 
   Number of trajectory groups: one number, a candidate vector to
   compare, or `"auto"` (default). Supplied `trajectory_labels` determine
-  the count under `"auto"`.
+  the count under `"auto"`. A two-level engine estimates this count
+  together with the states.
 
 - state_labels:
 
@@ -127,8 +127,9 @@ vasstra(
 
 - indicator_missing:
 
-  Indicator missingness policy passed to step 1. Analysis-ready package
-  data may provide its own default.
+  Indicator missingness policy passed to step 1: `"error"`, `"median"`,
+  or `"fiml"` for the model engines. Analysis-ready package data may
+  provide its own default.
 
 - sequence_missing:
 
@@ -145,11 +146,12 @@ vasstra(
 - dissimilarity:
 
   Sequence distance passed to
-  [`step3_trajectories()`](https://sonsoles.me/vasstra/reference/step3_trajectories.md).
+  [`trajectories()`](https://sonsoles.me/vasstra/reference/trajectories.md).
 
 - cluster_method:
 
-  Trajectory clustering method.
+  Trajectory clustering method. With a two-level engine it defaults to
+  `"model"`, the model's own trajectory classes.
 
 - backend:
 
@@ -169,26 +171,46 @@ vasstra(
 
 - n_start:
 
-  Number of k-means starts.
+  Number of random starts of k-means or of a model engine.
 
 - seed:
 
   Reproducible base seed.
 
-- state_method:
+- engine:
 
-  State-clustering method passed to
-  [`step1_states()`](https://sonsoles.me/vasstra/reference/step1_states.md).
-  The default `"lpa"` estimates Gaussian-mixture latent profiles.
+  The state engine passed to
+  [`states()`](https://sonsoles.me/vasstra/reference/states.md): `"lpa"`
+  (default), `"lca"`, `"multilpa"`, `"multilca"`, `"lta"`, a clustering
+  method, or a fitted latents model.
 
 - lpa_model:
 
-  mclust covariance model used when `state_method = "lpa"`. The default
-  `"EEI"` is tidyLPA model 1.
+  Covariance structure of the numeric indicators for the model engines,
+  as one or more of mclust's fourteen codes. The default `"auto"`
+  compares all fourteen and keeps the best-fitting one; see
+  [`states()`](https://sonsoles.me/vasstra/reference/states.md).
+
+- state_method:
+
+  Superseded by `engine`; still accepted.
 
 ## Value
 
 A `vasstra` object containing all four fitted step objects.
+
+## Details
+
+The `engine` decides how states, and possibly trajectories, are
+estimated. With `"lpa"` (default), `"lca"` or a clustering engine, step
+1 estimates states and step 3 clusters the state sequences. With a
+two-level engine (`"multilpa"`, `"multilca"`, `"lta"`), one latents
+model estimates the states and the trajectory classes together, and step
+3 uses its classes unless `dissimilarity` or `cluster_method` is given.
+A fitted latents model passed as `engine` supplies its states (and, for
+a two-level model, its trajectory classes) as estimated. See
+[`states()`](https://sonsoles.me/vasstra/reference/states.md) for the
+engines.
 
 ## Examples
 
@@ -199,8 +221,10 @@ latent <- ceiling(data$student / 5)
 data$views <- latent * 5 + rnorm(nrow(data), sd = 0.4)
 data$duration <- latent * 10 + rnorm(nrow(data), sd = 0.4)
 
-# Fully automated: roles are detected and the counts are selected.
-fit <- vasstra(data)
+# Roles are detected and both counts are selected. The covariance
+# structure is named here only to keep the example quick; left out, it
+# is searched for as well.
+fit <- vasstra(data, lpa_model = "EEI", n_start = 5L)
 #> Detected id = "student", time = "course", variables = 2 numeric indicators.
 #> Selected n_states = 3 (lpa, bic = -184.086); see `diagnostics$selection`.
 #> Selected n_trajectories = 3 (hamming + pam, silhouette = 1.000); see `diagnostics$selection`.
@@ -208,11 +232,14 @@ fit
 #> VaSSTra Analysis
 #>   15 subjects | 4 times | 3 states | 3 trajectories
 #>   hamming + pam | silhouette 1.000
+#>   report_methods() for the pipeline and every decision behind it
 
 # Labels imply the counts; other choices named explicitly.
 fit <- vasstra(
   data,
   state_labels = c("Low", "Average", "High"),
+  lpa_model = "EEI",
+  n_start = 5L,
   positive_states = "High",
   negative_states = "Low"
 )
@@ -223,4 +250,5 @@ fit
 #> VaSSTra Analysis
 #>   15 subjects | 4 times | 3 states | 3 trajectories
 #>   hamming + pam | silhouette 1.000
+#>   report_methods() for the pipeline and every decision behind it
 ```

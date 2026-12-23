@@ -14,27 +14,47 @@ second is clustering on a matrix of pairwise *sequence distances*. This
 article explains the algorithms VaSSTra offers for each, when to reach
 for them, and how the automated selection chooses.
 
-![](images/clustering-algorithms.svg)
+![The two clustering problems VaSSTra solves. Step 1 groups multivariate
+observations into states, by a latent profile model or by partitioning
+or hierarchical clustering; the two-level engines fit the states and the
+trajectories in one model. Step 3 groups whole sequences, first by a
+dissimilarity between them and then by clustering those
+distances.](images/clustering-algorithms.svg)
+
+The two clustering problems VaSSTra solves. Step 1 groups multivariate
+observations into states, by a latent profile model or by partitioning
+or hierarchical clustering; the two-level engines fit the states and the
+trajectories in one model. Step 3 groups whole sequences, first by a
+dissimilarity between them and then by clustering those distances.
 
 ## States: from indicators to profiles
 
-[`step1_states()`](https://sonsoles.me/vasstra/reference/step1_states.md)
-(and `vasstra(..., variables = )`) turns the standardized indicator
-matrix into `n_states` profiles. The `state_method` argument picks the
-algorithm; states are then ordered from the lowest to the highest
-average standardized profile, so the labels read low-to-high.
+[`states()`](https://sonsoles.me/vasstra/reference/states.md) (and
+`vasstra(..., variables = )`) turns the standardized indicator matrix
+into `n_states` profiles. The `engine` argument picks the algorithm;
+states are then ordered from the lowest to the highest average
+standardized profile, so the labels read low-to-high.
 
 ### Latent profile analysis (the default)
 
-`method = "lpa"` fits a **Gaussian finite mixture model** with `mclust`:
-each state is a multivariate Gaussian, and every observation gets a
-*posterior probability* of belonging to each state rather than a hard
-assignment. `lpa_model` selects the covariance structure. The default
-`"EEI"` (equal variances, zero covariances, tidyLPA model 1) is diagonal
-and equal across states, the most parsimonious choice. Because it is a
-probability model, the number of states can be compared by **BIC**, and
-classification quality by entropy and the posterior probabilities
-([`fit_indices()`](https://sonsoles.me/vasstra/reference/fit_indices.md)).
+`engine = "lpa"` fits a **Gaussian finite mixture model** with the
+`latents` package, from several random starts: each state is a
+multivariate Gaussian, and every observation gets a *posterior
+probability* of belonging to each state rather than a hard assignment.
+`lpa_model` selects the covariance structure. The default `"auto"`
+compares all fourteen mclust structures and keeps the one that fits
+best, so the indicators may come out correlated within a state; naming
+one, such as the parsimonious `"EEI"` (equal variances, zero
+covariances, tidyLPA model 1, diagonal and equal across states), fits
+that structure alone. Because it is a probability model, the number of
+states can be compared by **BIC**, and classification quality by entropy
+and the posterior probabilities (`fit_indices(fit, compare = TRUE)`);
+[`evaluate()`](https://sonsoles.me/vasstra/reference/evaluate.md) adds
+latents’ own enumeration and classification diagnostics to the usual
+panels. `latents` also supplies latent class analysis (`"lca"`) and the
+two-level and transition models (`"multilpa"`, `"multilca"`, `"lta"`),
+which estimate the trajectories together with the states
+([`vignette("engines")`](https://sonsoles.me/vasstra/articles/engines.md)).
 
 *Use it when* the indicators are roughly continuous and you want a
 model-based solution with soft assignments and information criteria.
@@ -45,24 +65,24 @@ This is the common default in learning-analytics profile work.
 fit <- vasstra(
   engagement,
   state_labels = c("Disengaged", "Average", "Active"),
-  state_method = "lpa",
+  engine = "lpa",
   lpa_model = "EEI"
 )
 #> Using n_states = 3 to match the supplied labels.
-#> Selected n_trajectories = 3 (hamming + pam, silhouette = 0.435); see `diagnostics$selection`.
+#> Selected n_trajectories = 3 (hamming + pam, silhouette = 0.441); see `diagnostics$selection`.
 fit_indices(fit)
-#> VaSSTra fit indices: states (lpa)
-#>  n_states method lpa_model log_likelihood n_parameters   aic   bic sabic  caic
-#>         3    lpa       EEI          -9940           34 19949 20120 20012 20154
-#>    awe   clc   kic   icl entropy prob_min prob_max silhouette min_size max_size
-#>  20461 20145 19986 20384    0.89     0.94     0.96       0.26      266      551
-#>  size_ratio
-#>         2.1
+#> VaSSTra fit indices: states (lpa, from latents)
+#>  log_likelihood n_parameters   aic   kic bic_groups bic_individual sabic_groups
+#>           -9940           34 19948 19985      20120          20120        20012
+#>  sabic_individual caic_groups caic_individual awe_groups awe_individual
+#>             20012       20154           20154      20726          20726
+#>  icl_groups icl_individual clc_groups clc_individual
+#>       20385          20385      20145          20145
 ```
 
 ### k-means
 
-`method = "kmeans"` minimises the total within-cluster sum of squared
+`engine = "kmeans"` minimises the total within-cluster sum of squared
 Euclidean distances to cluster centroids (Hartigan–Wong). It is fast and
 familiar, gives hard assignments, and assumes roughly spherical,
 equal-spread clusters. It has no likelihood, so counts are compared by
@@ -73,7 +93,7 @@ profiles are compact and similarly sized.
 
 ### Partitioning around medoids (PAM)
 
-`method = "pam"` (from `cluster`) is the medoid analogue of k-means:
+`engine = "pam"` (from `cluster`) is the medoid analogue of k-means:
 each cluster is represented by an actual observation (its medoid), and
 the algorithm minimises total distance to medoids. It is more robust to
 outliers than k-means and works from pairwise distances (here Euclidean
@@ -85,9 +105,9 @@ to outliers, or a representative real profile per state.
 ### CLARA and fuzzy clustering
 
 Two more `cluster` partitioning methods sit alongside PAM.
-`method = "clara"` runs PAM on repeated samples of the data and keeps
+`engine = "clara"` runs PAM on repeated samples of the data and keeps
 the best medoids, so it reaches PAM-like partitions on many more
-observations than PAM can handle directly. `method = "fanny"` is
+observations than PAM can handle directly. `engine = "fanny"` is
 *fuzzy*: it assigns every observation a membership in each cluster
 rather than a single hard label, and VaSSTra then hardens those
 memberships to each observation’s nearest cluster so the rest of the
@@ -100,7 +120,7 @@ comfortable collapsing it to hard states.
 ### Hierarchical clustering
 
 VaSSTra offers both directions of hierarchical clustering. The divisive
-method `method = "diana"` (from `cluster`) starts with all observations
+method `engine = "diana"` (from `cluster`) starts with all observations
 in one cluster and splits recursively, which can separate a few large,
 clearly distinct groups more naturally than agglomeration. The
 agglomerative linkages `"ward.D2"`, `"ward.D"`, `"complete"`,
@@ -118,20 +138,21 @@ choice and `diana` the divisive alternative.
 ### What automation does
 
 Under `n_states = "auto"`, VaSSTra compares two through six states and
-selects a recommendation (by **BIC** for LPA, by **average silhouette**
-for the hard methods). It never selects a solution whose smallest class
-holds under **5%** of observations, the conventional threshold below
-which a latent class is treated as spurious. Supplying `state_labels`
-fixes the count directly.
+selects a recommendation (by **BIC** for the model engines, by **average
+silhouette** for the hard methods). It never selects a solution whose
+smallest class holds under **5%** of observations, the conventional
+threshold below which a latent class is treated as spurious. Supplying
+`state_labels` fixes the count directly.
 
 ## Trajectories: from sequences to groups
 
-[`step3_trajectories()`](https://sonsoles.me/vasstra/reference/step3_trajectories.md)
+[`trajectories()`](https://sonsoles.me/vasstra/reference/trajectories.md)
 (and [`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md)’s
 trajectory step) clusters the *aligned state sequences*. This is a
 two-ingredient recipe: a **sequence dissimilarity** turns every pair of
 sequences into a distance, and a **clustering method** groups the
-resulting distance matrix. Both are chosen explicitly.
+resulting distance matrix. Both have defaults (`hamming` and `pam`) and
+both can be named.
 
 ### Sequence dissimilarities
 
@@ -145,7 +166,7 @@ substantive:
 | `osa`, `lv`, `dl` | Edit distances: insertions, deletions, substitutions (and transpositions for `osa`/`dl`) to turn one sequence into the other | Shape matters more than exact timing; small shifts should cost little |
 | `lcs` | Length of the longest common subsequence (the chapter’s default) | Shared *ordered* sub-patterns matter, regardless of gaps between them |
 | `qgram` | Overlap of length-*q* substrings | Local motifs (short recurring patterns) matter |
-| `cosine`, `jaccard` | Token-set overlap, ignoring order | Only the *composition* of states visited matters, not their order |
+| `cosine`, `jaccard` | Overlap of the counts (cosine) or sets (jaccard) of length-*q* substrings | Which short local patterns occur matters, not where they occur |
 | `jw` | Jaro–Winkler string similarity | Prefix agreement is important |
 
 `hamming` and `lcs` sit at the two ends most analyses use: *when*
@@ -160,33 +181,53 @@ representative sequence per group), the agglomerative linkages
 `"ward.D2"` / `"ward.D"` / `"complete"` / `"average"` / `"single"` /
 `"mcquitty"` / `"median"` / `"centroid"`, cut at `n_trajectories`. As
 with states, **Ward** favours compact balanced groups and **PAM**
-favours robustness; `ward.D2` with `lcs` reproduces the worked chapter
-analysis.
+favours robustness; `ward.D2` with `lcs` follows the worked chapter’s
+trajectory step.
 
 ``` r
 
 fit <- vasstra(
   engagement,
   state_labels = c("Disengaged", "Average", "Active"),
+  lpa_model = "EEI",
   dissimilarity = "lcs",
   cluster_method = "ward.D2"
 )
 #> Using n_states = 3 to match the supplied labels.
-#> Selected n_trajectories = 3 (lcs + ward.D2, silhouette = 0.514); see `diagnostics$selection`.
+#> Selected n_trajectories = 3 (lcs + ward.D2, silhouette = 0.519); see `diagnostics$selection`.
 fit
 #> VaSSTra Analysis
 #>   142 subjects | 8 times | 3 states | 3 trajectories
-#>   lcs + ward.D2 | silhouette 0.514
+#>   lcs + ward.D2 | silhouette 0.519
+#>   report_methods() for the pipeline and every decision behind it
 ```
+
+### How firm is a trajectory membership?
+
+Step 3 clusters sequences that step 1 produced, so a disagreement about
+a few observations can move a whole student. On the `engagement` data
+the states estimated here and those from the chapter’s own `tidyLPA`
+code agree on 98% of observations (adjusted Rand index 0.94), yet their
+trajectories agree considerably less (0.71): 23 differently assigned
+observations out of 1136 move 11 of 142 students across a cut in the
+dendrogram.
+
+The groups themselves are stable — the same three types appear, with the
+same sizes to within a handful of students — but which group a
+*particular* borderline student lands in is not. Read trajectory
+membership as a summary of a cohort rather than a fixed property of a
+person, and where it matters, compare the candidates with
+[`trajectory_choices()`](https://sonsoles.me/vasstra/reference/trajectory_choices.md)
+and check how far the assignment survives a different state model.
 
 ### Backend
 
 `backend = "Nestimate"` (default) computes the distances and clustering
 through
-\[[`Nestimate::build_clusters()`](https://saqr.me/Nestimate/reference/build_clusters.html)\],
+[`Nestimate::build_clusters()`](https://pak.dynasite.org/Nestimate/reference/build_clusters.html),
 which supports every distance and method above. `backend = "base"` is a
-dependency-free fallback that supports only `hamming` and `lcs`
-distances, useful for a minimal install.
+small internal equivalence backend that supports only the `hamming` and
+`lcs` distances.
 
 ## Choosing among the candidates
 
@@ -196,9 +237,9 @@ and
 [`trajectory_choices()`](https://sonsoles.me/vasstra/reference/trajectory_choices.md)
 fit a full grid of methods and counts and return one tidy row per
 candidate, with the recommendation marked within each method:
-**silhouette** for the hard clusterings and **BIC** for LPA (model-based
-criteria only compare within LPA). Nothing is selected silently; you fit
-the inspected candidate by its id.
+**silhouette** for the hard clusterings and **BIC** for the model
+engines (compared within each engine and covariance structure). Nothing
+is selected silently; you fit the inspected candidate by its id.
 
 ``` r
 
@@ -220,13 +261,21 @@ only meaningful for the likelihood-based LPA.
 [`evaluate()`](https://sonsoles.me/vasstra/reference/evaluate.md) and
 `plot(evaluate(fit))` show the same silhouette on the same scale, so the
 method comparison here and the count comparison there compose into one
-argument.
+argument. For the mixture-model engines the evaluation also carries
+latents’ own information criteria and classification diagnostics
+(`plot(evaluate(fit), type = "enumeration")`).
 
 ## When to use what: a short guide
 
 - **Continuous indicators, want soft assignments and information
-  criteria** → LPA (default). Compare counts by BIC; check entropy and
-  `prob_min`.
+  criteria** → LPA (default). Compare counts by BIC; check the relative
+  entropy and the lowest average posterior probability (`avepp_min`).
+- **Categorical indicators** → LCA (`engine = "lca"`).
+- **States and trajectories in one model, with each trajectory’s
+  classification certainty reported** → `"multilpa"` (trajectories
+  differ in their mix of states) or `"lta"` (they differ in how students
+  move between states); see
+  [`vignette("engines")`](https://sonsoles.me/vasstra/articles/engines.md).
 - **Quick hard partition, compact profiles** → k-means.
 - **Robustness to outliers / a representative profile** → PAM.
 - **Want a dendrogram or a deterministic rule** → hierarchical
@@ -240,31 +289,27 @@ argument.
   [`state_choices()`](https://sonsoles.me/vasstra/reference/state_choices.md)
   /
   [`trajectory_choices()`](https://sonsoles.me/vasstra/reference/trajectory_choices.md)
-  across a few methods and let the silhouette (and BIC, for LPA) guide
-  you.
+  across a few methods and let the silhouette (and BIC, for the model
+  engines) guide you.
 
 ## References
 
 The clustering is carried out by the packages VaSSTra depends on:
-`mclust`, `cluster`, and `Nestimate`, together with base R’s
+`latents`, `cluster`, and `Nestimate`, together with base R’s
 [`kmeans()`](https://rdrr.io/r/stats/kmeans.html) and
 [`hclust()`](https://rdrr.io/r/stats/hclust.html). Their canonical
 citations (from [`citation()`](https://rdrr.io/r/utils/citation.html))
 and the original method papers (from the corresponding help pages) are
-below, followed by two packages whose conventions VaSSTra follows
+below, followed by the packages whose conventions VaSSTra follows
 without importing them.
 
 **Packages VaSSTra uses**
 
-- Scrucca, L., Fraley, C., Murphy, T. B., & Raftery, A. E. (2023).
-  *Model-Based Clustering, Classification, and Density Estimation Using
-  mclust in R.* Chapman & Hall/CRC, ISBN 978-1032234953.
-  [doi:10.1201/9781003277965](https://doi.org/10.1201/9781003277965).
-  LPA state estimation. See also Scrucca, L., Fop, M., Murphy, T. B., &
-  Raftery, A. E. (2016). *mclust 5: Clustering, Classification and
-  Density Estimation Using Gaussian Finite Mixture Models.* The R
-  Journal, 8(1), 289–317.
-  [doi:10.32614/RJ-2016-021](https://doi.org/10.32614/RJ-2016-021).
+- Saqr, M., & López-Pernas, S. (2026). *latents: Multilevel Latent
+  Profile, Class and Transition Models.* R package version 0.9.36.
+  <https://pak.dynasite.org/latents/>. State estimation by the
+  mixture-model engines (latent profile, latent class, two-level and
+  latent transition models).
 - Maechler, M., Rousseeuw, P., Struyf, A., Hubert, M., & Hornik, K.
   (2026). *cluster: Cluster Analysis Basics and Extensions.* R package
   version 2.1.8.3. <https://CRAN.R-project.org/package=cluster>. PAM,
@@ -314,6 +359,15 @@ without importing them.
 
 **Conventions VaSSTra follows (not dependencies)**
 
+- Scrucca, L., Fraley, C., Murphy, T. B., & Raftery, A. E. (2023).
+  *Model-Based Clustering, Classification, and Density Estimation Using
+  mclust in R.* Chapman & Hall/CRC, ISBN 978-1032234953.
+  [doi:10.1201/9781003277965](https://doi.org/10.1201/9781003277965).
+  See also Scrucca, L., Fop, M., Murphy, T. B., & Raftery, A. E. (2016).
+  *mclust 5: Clustering, Classification and Density Estimation Using
+  Gaussian Finite Mixture Models.* The R Journal, 8(1), 289–317.
+  [doi:10.32614/RJ-2016-021](https://doi.org/10.32614/RJ-2016-021). The
+  covariance-structure codes (`"EEI"`, `"VVV"`, …).
 - van der Loo, M. (2014). *The stringdist package for approximate string
   matching.* The R Journal, 6(1), 111–122.
   [doi:10.32614/RJ-2014-011](https://doi.org/10.32614/RJ-2014-011). The

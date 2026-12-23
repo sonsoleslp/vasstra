@@ -59,34 +59,34 @@ with `type = "variables"` for the matching boxplots.
 
 ``` r
 data("engagement", package = "VaSSTra")
-fit <- vasstra(engagement, n_states = 3)
-#> Selected n_trajectories = 3 (hamming + pam, silhouette = 0.435); see `diagnostics$selection`.
+fit <- vasstra(engagement, n_states = 3, lpa_model = "EEI", n_start = 5L)
+#> Selected n_trajectories = 3 (hamming + pam, silhouette = 0.441); see `diagnostics$selection`.
 state_descriptives(fit)
-#>      state                 variable   n         mean        sd       median
-#> 1  State 1      course_view_count_z 266 -1.132113491 0.5755714 -1.136811815
-#> 2  State 1    forum_consume_count_z 266 -1.084507998 0.6669212 -1.065987171
-#> 3  State 1 forum_contribute_count_z 266 -0.851083381 0.7902158 -0.833511699
-#> 4  State 1     lecture_view_count_z 266 -0.814888591 0.8205961 -0.860482812
-#> 5  State 1 course_view_regularity_z 266 -1.164843991 0.6199816 -1.095811463
-#> 6  State 1          session_count_z 266 -1.273527192 0.4942721 -1.223161781
-#> 7  State 1         total_duration_z 266 -1.079716060 0.6052409 -1.029590985
-#> 8  State 1            active_days_z 266 -1.224203141 0.6226300 -1.147978847
-#> 9  State 2      course_view_count_z 548 -0.078849390 0.5402282 -0.070504641
-#> 10 State 2    forum_consume_count_z 548 -0.018851803 0.6242577 -0.002945088
-#> 11 State 2 forum_contribute_count_z 548  0.001686141 0.7834567 -0.019900550
-#> 12 State 2     lecture_view_count_z 548 -0.033400104 0.8088195 -0.031926701
-#> 13 State 2 course_view_regularity_z 548  0.010812471 0.6283356 -0.001348010
-#> 14 State 2          session_count_z 548 -0.041421390 0.4457081 -0.028565405
-#> 15 State 2         total_duration_z 548 -0.063994021 0.5986776 -0.051190274
-#> 16 State 2            active_days_z 548  0.004627116 0.5197166 -0.024750500
-#> 17 State 3      course_view_count_z 319  1.079472271 0.6503939  1.042678162
-#> 18 State 3    forum_consume_count_z 319  0.936708200 0.7397460  0.939547300
-#> 19 State 3 forum_contribute_count_z 319  0.706784245 0.8772829  0.738101663
-#> 20 State 3     lecture_view_count_z 319  0.736876559 0.8150582  0.775838881
-#> 21 State 3 course_view_regularity_z 319  0.952737515 0.6384756  0.956453249
-#> 22 State 3          session_count_z 319  1.133094528 0.5098752  1.048151863
-#> 23 State 3         total_duration_z 319  1.010260802 0.7245683  0.974165142
-#> 24 State 3            active_days_z 319  1.012860113 0.6183869  1.045348179
+#>      state                 variable   n         mean        sd      median
+#> 1  State 1      course_view_count_z 258 -1.137539434 0.5820253 -1.14506116
+#> 2  State 1    forum_consume_count_z 258 -1.092996292 0.6742524 -1.07601483
+#> 3  State 1 forum_contribute_count_z 258 -0.867439228 0.7908956 -0.87499868
+#> 4  State 1     lecture_view_count_z 258 -0.841583221 0.8128659 -0.88903259
+#> 5  State 1 course_view_regularity_z 258 -1.186381106 0.6159679 -1.11796033
+#> 6  State 1          session_count_z 258 -1.286145239 0.4940997 -1.24663128
+#> 7  State 1         total_duration_z 258 -1.097209460 0.6036122 -1.05149538
+#> 8  State 1            active_days_z 258 -1.249248817 0.6142813 -1.21910245
+#> 9  State 2      course_view_count_z 546 -0.101446777 0.5461023 -0.09710428
+#> 10 State 2    forum_consume_count_z 546 -0.039368425 0.6256504 -0.01829472
+#> 11 State 2 forum_contribute_count_z 546 -0.011778872 0.7812338 -0.03429296
+#> 12 State 2     lecture_view_count_z 546 -0.039621619 0.7968558 -0.03341221
+#> 13 State 2 course_view_regularity_z 546 -0.006756410 0.6226742 -0.01628784
+#> 14 State 2          session_count_z 546 -0.063717965 0.4516599 -0.04679819
+#> 15 State 2         total_duration_z 546 -0.083897413 0.5884754 -0.07584383
+#> 16 State 2            active_days_z 546 -0.008577751 0.5178765 -0.02626444
+#> 17 State 3      course_view_count_z 329  1.060410682 0.6509497  0.99503568
+#> 18 State 3    forum_consume_count_z 329  0.922456544 0.7383473  0.92969570
+#> 19 State 3 forum_contribute_count_z 329  0.699789012 0.8718038  0.70880510
+#> 20 State 3     lecture_view_count_z 329  0.725719984 0.8287154  0.76820774
+#> 21 State 3 course_view_regularity_z 329  0.941566338 0.6399955  0.94892081
+#> 22 State 3          session_count_z 329  1.114332768 0.5136998  1.02501406
+#> 23 State 3         total_duration_z 329  0.999659660 0.7250105  0.95519773
+#> 24 State 3            active_days_z 329  0.993889504 0.6227006  0.95953347
 #>            min        max
 #> 1  -2.78767271  0.5680214
 #> 2  -2.69012107  0.9946052
@@ -102,7 +102,7 @@ state_descriptives(fit)
 #> 12 -2.29431141  2.7480278
 #> 13 -2.11112707  1.8496760
 #> 14 -1.36509666  1.1116219
-#> 15 -2.14912613  1.8726959
+#> 15 -2.14912613  1.7609813
 #> 16 -1.45649121  1.4564529
 #> 17 -1.01429962  4.1987398
 #> 18 -1.71697107  3.1814004
@@ -114,30 +114,30 @@ state_descriptives(fit)
 #> 24 -0.43199499  3.0900866
 state_descriptives(fit, scale = "original")
 #>      state               variable   n         mean           sd    median
-#> 1  State 1      course_view_count 266 1.457143e+02 4.096028e+01    149.00
-#> 2  State 1    forum_consume_count 266 3.907970e+02 1.215949e+02    390.50
-#> 3  State 1 forum_contribute_count 266 1.322970e+02 4.414118e+01    133.00
-#> 4  State 1     lecture_view_count 266 1.506880e+02 5.146323e+01    149.00
-#> 5  State 1 course_view_regularity 266 3.284211e-01 9.377888e-02      0.34
-#> 6  State 1          session_count 266 1.135602e+02 2.876998e+01    116.00
-#> 7  State 1         total_duration 266 5.578899e+04 1.549208e+04  56901.50
-#> 8  State 1            active_days 266 1.057895e+01 2.713239e+00     11.00
-#> 9  State 2      course_view_count 551 2.162595e+02 3.621175e+01    217.00
-#> 10 State 2    forum_consume_count 551 5.832341e+02 1.142748e+02    588.00
-#> 11 State 2 forum_contribute_count 551 1.787114e+02 4.263646e+01    178.00
-#> 12 State 2     lecture_view_count 551 1.998203e+02 4.938548e+01    200.00
-#> 13 State 2 course_view_regularity 551 5.014519e-01 9.534090e-02      0.50
-#> 14 State 2          session_count 551 1.830635e+02 2.591534e+01    184.00
-#> 15 State 2         total_duration 551 8.075587e+04 1.474372e+04  81265.00
-#> 16 State 2            active_days 551 1.601089e+01 2.427095e+00     16.00
-#> 17 State 3      course_view_count 319 2.895611e+02 4.356534e+01    288.00
-#> 18 State 3    forum_consume_count 319 7.465549e+02 1.404138e+02    749.00
-#> 19 State 3 forum_contribute_count 319 2.139875e+02 4.815227e+01    217.00
-#> 20 State 3     lecture_view_count 319 2.465298e+02 5.011036e+01    250.00
-#> 21 State 3 course_view_regularity 319 6.340752e-01 1.087479e-01      0.64
-#> 22 State 3          session_count 319 2.472382e+02 3.159561e+01    244.00
-#> 23 State 3         total_duration 319 1.060326e+05 1.816949e+04 105847.00
-#> 24 State 3            active_days 319 2.030721e+01 3.139269e+00     20.00
+#> 1  State 1      course_view_count 258 1.451047e+02 4.136975e+01    147.00
+#> 2  State 1    forum_consume_count 258 3.891240e+02 1.227921e+02    388.50
+#> 3  State 1 forum_contribute_count 258 1.313992e+02 4.414364e+01    131.00
+#> 4  State 1     lecture_view_count 258 1.489612e+02 5.093124e+01    147.00
+#> 5  State 1 course_view_regularity 258 3.250388e-01 9.295096e-02      0.34
+#> 6  State 1          session_count 258 1.128062e+02 2.875350e+01    116.00
+#> 7  State 1         total_duration 258 5.534263e+04 1.544953e+04  56437.50
+#> 8  State 1            active_days 258 1.046512e+01 2.667127e+00     11.00
+#> 9  State 2      course_view_count 549 2.148980e+02 3.645331e+01    216.00
+#> 10 State 2    forum_consume_count 549 5.795301e+02 1.144113e+02    585.00
+#> 11 State 2 forum_contribute_count 549 1.779672e+02 4.253091e+01    177.00
+#> 12 State 2     lecture_view_count 549 1.994536e+02 4.895097e+01    200.00
+#> 13 State 2 course_view_regularity 549 4.989435e-01 9.433582e-02      0.50
+#> 14 State 2          session_count 549 1.818434e+02 2.623061e+01    183.00
+#> 15 State 2         total_duration 549 8.027603e+04 1.449446e+04  80671.00
+#> 16 State 2            active_days 549 1.595264e+01 2.416023e+00     16.00
+#> 17 State 3      course_view_count 329 2.883678e+02 4.351803e+01    286.00
+#> 18 State 3    forum_consume_count 329 7.444043e+02 1.397573e+02    747.00
+#> 19 State 3 forum_contribute_count 329 2.137325e+02 4.782126e+01    216.00
+#> 20 State 3     lecture_view_count 329 2.458815e+02 5.044486e+01    249.00
+#> 21 State 3 course_view_regularity 329 6.326748e-01 1.086256e-01      0.64
+#> 22 State 3          session_count 329 2.462249e+02 3.164992e+01    243.00
+#> 23 State 3         total_duration 329 1.058080e+05 1.815058e+04 105561.00
+#> 24 State 3            active_days 329 2.023100e+01 3.142181e+00     20.00
 #>         min       max
 #> 1     32.00    263.00
 #> 2     84.00    761.00
@@ -153,7 +153,7 @@ state_descriptives(fit, scale = "original")
 #> 12    46.00    331.00
 #> 13     0.17      0.77
 #> 14    90.00    248.00
-#> 15 25055.00 128175.00
+#> 15 25055.00 127450.00
 #> 16     7.00     24.00
 #> 17   150.00    440.00
 #> 18   212.00   1091.00
@@ -165,389 +165,389 @@ state_descriptives(fit, scale = "original")
 #> 24    11.00     31.00
 state_descriptives(fit, by_time = TRUE)
 #>       state                 variable time  n         mean        sd
-#> 1   State 1      course_view_count_z    1 35 -1.180658878 0.5584983
-#> 2   State 1      course_view_count_z    2 35 -1.145617783 0.5666504
-#> 3   State 1      course_view_count_z    3 36 -1.125738796 0.6333833
+#> 1   State 1      course_view_count_z    1 34 -1.188450041 0.5649633
+#> 2   State 1      course_view_count_z    2 33 -1.143908986 0.5827523
+#> 3   State 1      course_view_count_z    3 35 -1.130616946 0.6419438
 #> 4   State 1      course_view_count_z    4 27 -1.145919911 0.6421351
-#> 5   State 1      course_view_count_z    5 31 -0.991129397 0.6065760
-#> 6   State 1      course_view_count_z    6 35 -1.014547561 0.5091229
-#> 7   State 1      course_view_count_z    7 35 -1.176187380 0.4730848
+#> 5   State 1      course_view_count_z    5 30 -0.988421713 0.6167550
+#> 6   State 1      course_view_count_z    6 34 -1.009926183 0.5160336
+#> 7   State 1      course_view_count_z    7 33 -1.211271722 0.4637867
 #> 8   State 1      course_view_count_z    8 32 -1.276729281 0.6250765
-#> 9   State 1    forum_consume_count_z    1 35 -1.264497676 0.6534501
-#> 10  State 1    forum_consume_count_z    2 35 -1.051441694 0.7347309
-#> 11  State 1    forum_consume_count_z    3 36 -1.199889368 0.7505003
+#> 9   State 1    forum_consume_count_z    1 34 -1.288654863 0.6472190
+#> 10  State 1    forum_consume_count_z    2 33 -1.066168454 0.7539959
+#> 11  State 1    forum_consume_count_z    3 35 -1.212121444 0.7578074
 #> 12  State 1    forum_consume_count_z    4 27 -0.990996943 0.7737189
-#> 13  State 1    forum_consume_count_z    5 31 -1.015217211 0.5068082
-#> 14  State 1    forum_consume_count_z    6 35 -1.039465757 0.6103614
-#> 15  State 1    forum_consume_count_z    7 35 -0.970550310 0.6515938
+#> 13  State 1    forum_consume_count_z    5 30 -1.019311124 0.5149506
+#> 14  State 1    forum_consume_count_z    6 34 -1.052537044 0.6145477
+#> 15  State 1    forum_consume_count_z    7 33 -0.963710266 0.6701314
 #> 16  State 1    forum_consume_count_z    8 32 -1.113938094 0.6304133
-#> 17  State 1 forum_contribute_count_z    1 35 -1.015004884 0.8324527
-#> 18  State 1 forum_contribute_count_z    2 35 -0.811667012 0.9378508
-#> 19  State 1 forum_contribute_count_z    3 36 -0.796525298 0.8956474
+#> 17  State 1 forum_contribute_count_z    1 34 -1.048355867 0.8208941
+#> 18  State 1 forum_contribute_count_z    2 33 -0.843239356 0.9531478
+#> 19  State 1 forum_contribute_count_z    3 35 -0.820447125 0.8969788
 #> 20  State 1 forum_contribute_count_z    4 27 -0.709434688 0.8614479
-#> 21  State 1 forum_contribute_count_z    5 31 -0.740772906 0.6652568
-#> 22  State 1 forum_contribute_count_z    6 35 -0.833262901 0.6976114
-#> 23  State 1 forum_contribute_count_z    7 35 -0.914267439 0.7020209
+#> 21  State 1 forum_contribute_count_z    5 30 -0.739233786 0.6765734
+#> 22  State 1 forum_contribute_count_z    6 34 -0.862468764 0.6860393
+#> 23  State 1 forum_contribute_count_z    7 33 -0.923014894 0.7009596
 #> 24  State 1 forum_contribute_count_z    8 32 -0.953046675 0.7083662
-#> 25  State 1     lecture_view_count_z    1 35 -0.804251231 0.8197290
-#> 26  State 1     lecture_view_count_z    2 35 -0.895294956 0.7779248
-#> 27  State 1     lecture_view_count_z    3 36 -0.724173919 0.9199887
+#> 25  State 1     lecture_view_count_z    1 34 -0.802636580 0.8320000
+#> 26  State 1     lecture_view_count_z    2 33 -0.965799531 0.7429098
+#> 27  State 1     lecture_view_count_z    3 35 -0.754875738 0.9145168
 #> 28  State 1     lecture_view_count_z    4 27 -0.898741893 0.7997825
-#> 29  State 1     lecture_view_count_z    5 31 -0.509710728 0.8341692
-#> 30  State 1     lecture_view_count_z    6 35 -0.787879710 0.7062146
-#> 31  State 1     lecture_view_count_z    7 35 -0.834569854 0.7685691
+#> 29  State 1     lecture_view_count_z    5 30 -0.509227876 0.8484252
+#> 30  State 1     lecture_view_count_z    6 34 -0.819601863 0.6910606
+#> 31  State 1     lecture_view_count_z    7 33 -0.902553696 0.7170066
 #> 32  State 1     lecture_view_count_z    8 32 -1.073537160 0.8992718
-#> 33  State 1 course_view_regularity_z    1 35 -1.300801152 0.7239856
-#> 34  State 1 course_view_regularity_z    2 35 -1.071652790 0.5273092
-#> 35  State 1 course_view_regularity_z    3 36 -1.226972682 0.7614641
+#> 33  State 1 course_view_regularity_z    1 34 -1.312511347 0.7315010
+#> 34  State 1 course_view_regularity_z    2 33 -1.111085906 0.5168703
+#> 35  State 1 course_view_regularity_z    3 35 -1.249414569 0.7604058
 #> 36  State 1 course_view_regularity_z    4 27 -1.235974389 0.5297383
-#> 37  State 1 course_view_regularity_z    5 31 -0.930031738 0.5983321
-#> 38  State 1 course_view_regularity_z    6 35 -1.146367501 0.5987337
-#> 39  State 1 course_view_regularity_z    7 35 -1.156825507 0.4523134
+#> 37  State 1 course_view_regularity_z    5 30 -0.955432246 0.5913170
+#> 38  State 1 course_view_regularity_z    6 34 -1.169563225 0.5915598
+#> 39  State 1 course_view_regularity_z    7 33 -1.195109691 0.4347531
 #> 40  State 1 course_view_regularity_z    8 32 -1.244610921 0.6709820
-#> 41  State 1          session_count_z    1 35 -1.392411538 0.3755991
-#> 42  State 1          session_count_z    2 35 -1.224503496 0.5418032
-#> 43  State 1          session_count_z    3 36 -1.371581045 0.5587007
+#> 41  State 1          session_count_z    1 34 -1.403781329 0.3750841
+#> 42  State 1          session_count_z    2 33 -1.268349046 0.5256765
+#> 43  State 1          session_count_z    3 35 -1.380301574 0.5643660
 #> 44  State 1          session_count_z    4 27 -1.300892187 0.4586221
-#> 45  State 1          session_count_z    5 31 -1.078627433 0.4126900
-#> 46  State 1          session_count_z    6 35 -1.280497902 0.4786681
-#> 47  State 1          session_count_z    7 35 -1.175042363 0.5041281
+#> 45  State 1          session_count_z    5 30 -1.082203515 0.4192562
+#> 46  State 1          session_count_z    6 34 -1.285132161 0.4850689
+#> 47  State 1          session_count_z    7 33 -1.192797107 0.5079973
 #> 48  State 1          session_count_z    8 32 -1.352620014 0.5496379
-#> 49  State 1         total_duration_z    1 35 -1.156359904 0.6037271
-#> 50  State 1         total_duration_z    2 35 -1.199353513 0.7027772
-#> 51  State 1         total_duration_z    3 36 -1.168881965 0.7121682
+#> 49  State 1         total_duration_z    1 34 -1.186379459 0.5856916
+#> 50  State 1         total_duration_z    2 33 -1.215223564 0.7207818
+#> 51  State 1         total_duration_z    3 35 -1.189246398 0.7118512
 #> 52  State 1         total_duration_z    4 27 -1.101485089 0.6186054
-#> 53  State 1         total_duration_z    5 31 -0.965510164 0.5718615
-#> 54  State 1         total_duration_z    6 35 -0.985494612 0.5729527
-#> 55  State 1         total_duration_z    7 35 -0.951159929 0.4597380
+#> 53  State 1         total_duration_z    5 30 -0.984532755 0.5715749
+#> 54  State 1         total_duration_z    6 34 -1.012146887 0.5591128
+#> 55  State 1         total_duration_z    7 33 -0.972943425 0.4624447
 #> 56  State 1         total_duration_z    8 32 -1.100654071 0.5598548
-#> 57  State 1            active_days_z    1 35 -1.318893763 0.6609541
-#> 58  State 1            active_days_z    2 35 -1.163468284 0.5441394
-#> 59  State 1            active_days_z    3 36 -1.421853950 0.7647385
+#> 57  State 1            active_days_z    1 34 -1.350550788 0.6433971
+#> 58  State 1            active_days_z    2 33 -1.196965016 0.5400292
+#> 59  State 1            active_days_z    3 35 -1.448799327 0.7583660
 #> 60  State 1            active_days_z    4 27 -1.299673671 0.4058648
-#> 61  State 1            active_days_z    5 31 -0.931757917 0.5633308
-#> 62  State 1            active_days_z    6 35 -1.224080341 0.6342076
-#> 63  State 1            active_days_z    7 35 -1.122326502 0.5261402
+#> 61  State 1            active_days_z    5 30 -0.958935583 0.5519035
+#> 62  State 1            active_days_z    6 34 -1.241131337 0.6355499
+#> 63  State 1            active_days_z    7 33 -1.171309887 0.5003622
 #> 64  State 1            active_days_z    8 32 -1.295896803 0.7018478
-#> 65  State 2      course_view_count_z    1 70 -0.108404828 0.5712361
-#> 66  State 2      course_view_count_z    2 62 -0.079528757 0.5741392
-#> 67  State 2      course_view_count_z    3 67 -0.078821716 0.4918918
-#> 68  State 2      course_view_count_z    4 78 -0.073084458 0.5091413
-#> 69  State 2      course_view_count_z    5 70 -0.129835529 0.5725016
-#> 70  State 2      course_view_count_z    6 69 -0.052643216 0.5563996
-#> 71  State 2      course_view_count_z    7 64 -0.085367549 0.5207391
-#> 72  State 2      course_view_count_z    8 68 -0.022416325 0.5439554
-#> 73  State 2    forum_consume_count_z    1 70 -0.034234736 0.5967729
-#> 74  State 2    forum_consume_count_z    2 62  0.016859532 0.6465537
-#> 75  State 2    forum_consume_count_z    3 67 -0.044046479 0.6698679
-#> 76  State 2    forum_consume_count_z    4 78  0.024669887 0.6471909
-#> 77  State 2    forum_consume_count_z    5 70 -0.021009267 0.7078481
-#> 78  State 2    forum_consume_count_z    6 69 -0.061754557 0.5980676
-#> 79  State 2    forum_consume_count_z    7 64 -0.024025462 0.5391247
-#> 80  State 2    forum_consume_count_z    8 68 -0.010050619 0.5934603
-#> 81  State 2 forum_contribute_count_z    1 70  0.009084927 0.7588941
-#> 82  State 2 forum_contribute_count_z    2 62  0.017184035 0.8289129
-#> 83  State 2 forum_contribute_count_z    3 67 -0.065001182 0.9590156
-#> 84  State 2 forum_contribute_count_z    4 78  0.032336784 0.7442053
-#> 85  State 2 forum_contribute_count_z    5 70 -0.036579392 0.8236786
-#> 86  State 2 forum_contribute_count_z    6 69 -0.044762807 0.6879089
-#> 87  State 2 forum_contribute_count_z    7 64  0.072967709 0.6587216
-#> 88  State 2 forum_contribute_count_z    8 68  0.029922322 0.8048722
-#> 89  State 2     lecture_view_count_z    1 70 -0.121779787 0.7904502
-#> 90  State 2     lecture_view_count_z    2 62 -0.019878312 0.8140275
-#> 91  State 2     lecture_view_count_z    3 67 -0.072050108 0.8049824
-#> 92  State 2     lecture_view_count_z    4 78  0.019936510 0.7182249
-#> 93  State 2     lecture_view_count_z    5 70 -0.025673618 0.9173523
-#> 94  State 2     lecture_view_count_z    6 69 -0.071808234 0.7618054
-#> 95  State 2     lecture_view_count_z    7 64 -0.058129120 0.8397724
-#> 96  State 2     lecture_view_count_z    8 68  0.076445264 0.8465589
-#> 97  State 2 course_view_regularity_z    1 70  0.054677542 0.6744744
-#> 98  State 2 course_view_regularity_z    2 62 -0.014701866 0.4919045
-#> 99  State 2 course_view_regularity_z    3 67 -0.122340354 0.7361010
-#> 100 State 2 course_view_regularity_z    4 78 -0.021750048 0.5803370
-#> 101 State 2 course_view_regularity_z    5 70  0.013709398 0.6747804
-#> 102 State 2 course_view_regularity_z    6 69  0.049182850 0.6160423
-#> 103 State 2 course_view_regularity_z    7 64  0.025664702 0.5816243
-#> 104 State 2 course_view_regularity_z    8 68  0.101570793 0.6401529
-#> 105 State 2          session_count_z    1 70 -0.038471564 0.4434072
-#> 106 State 2          session_count_z    2 62 -0.054104163 0.4336238
-#> 107 State 2          session_count_z    3 67 -0.051867483 0.4422625
-#> 108 State 2          session_count_z    4 78 -0.048301370 0.4722201
-#> 109 State 2          session_count_z    5 70 -0.075536500 0.5030697
-#> 110 State 2          session_count_z    6 69 -0.007005244 0.4269187
-#> 111 State 2          session_count_z    7 64 -0.086932706 0.4050435
-#> 112 State 2          session_count_z    8 68  0.028320357 0.4355319
-#> 113 State 2         total_duration_z    1 70 -0.069857867 0.6224683
-#> 114 State 2         total_duration_z    2 62 -0.047165004 0.6019469
-#> 115 State 2         total_duration_z    3 67 -0.030565405 0.6285939
-#> 116 State 2         total_duration_z    4 78 -0.062688823 0.5841840
-#> 117 State 2         total_duration_z    5 70 -0.052730921 0.6654054
-#> 118 State 2         total_duration_z    6 69 -0.079060317 0.5638574
-#> 119 State 2         total_duration_z    7 64 -0.078727968 0.5747151
-#> 120 State 2         total_duration_z    8 68 -0.090175239 0.5690973
-#> 121 State 2            active_days_z    1 70 -0.005104221 0.5462025
-#> 122 State 2            active_days_z    2 62  0.021635248 0.4968313
-#> 123 State 2            active_days_z    3 67 -0.046573657 0.5252182
-#> 124 State 2            active_days_z    4 78  0.015305475 0.5641297
-#> 125 State 2            active_days_z    5 70 -0.007962810 0.4708100
-#> 126 State 2            active_days_z    6 69  0.066540936 0.5089862
-#> 127 State 2            active_days_z    7 64 -0.006983303 0.4972902
-#> 128 State 2            active_days_z    8 68 -0.001600277 0.5518904
-#> 129 State 3      course_view_count_z    1 37  1.091757345 0.6171494
+#> 65  State 2      course_view_count_z    1 68 -0.144429034 0.5751298
+#> 66  State 2      course_view_count_z    2 64 -0.113725137 0.5972970
+#> 67  State 2      course_view_count_z    3 67 -0.101839486 0.4963172
+#> 68  State 2      course_view_count_z    4 77 -0.082045303 0.5062511
+#> 69  State 2      course_view_count_z    5 70 -0.141982754 0.5834037
+#> 70  State 2      course_view_count_z    6 69 -0.075064733 0.5699043
+#> 71  State 2      course_view_count_z    7 65 -0.109153195 0.5201239
+#> 72  State 2      course_view_count_z    8 66 -0.044491005 0.5368071
+#> 73  State 2    forum_consume_count_z    1 68 -0.058117447 0.5951689
+#> 74  State 2    forum_consume_count_z    2 64 -0.008931395 0.6529090
+#> 75  State 2    forum_consume_count_z    3 67 -0.064833971 0.6705274
+#> 76  State 2    forum_consume_count_z    4 77  0.022854067 0.6512348
+#> 77  State 2    forum_consume_count_z    5 70 -0.048456516 0.7037852
+#> 78  State 2    forum_consume_count_z    6 69 -0.073307783 0.6005895
+#> 79  State 2    forum_consume_count_z    7 65 -0.049616167 0.5638046
+#> 80  State 2    forum_consume_count_z    8 66 -0.041094049 0.5720744
+#> 81  State 2 forum_contribute_count_z    1 68  0.008260356 0.7681638
+#> 82  State 2 forum_contribute_count_z    2 64  0.007561929 0.8199342
+#> 83  State 2 forum_contribute_count_z    3 67 -0.068345398 0.9582385
+#> 84  State 2 forum_contribute_count_z    4 77  0.030565502 0.7489199
+#> 85  State 2 forum_contribute_count_z    5 70 -0.065999189 0.8129543
+#> 86  State 2 forum_contribute_count_z    6 69 -0.048457849 0.6860870
+#> 87  State 2 forum_contribute_count_z    7 65  0.045839557 0.6811391
+#> 88  State 2 forum_contribute_count_z    8 66 -0.004051066 0.7774073
+#> 89  State 2     lecture_view_count_z    1 68 -0.174763743 0.7343394
+#> 90  State 2     lecture_view_count_z    2 64 -0.010881161 0.8030240
+#> 91  State 2     lecture_view_count_z    3 67 -0.068473320 0.8063382
+#> 92  State 2     lecture_view_count_z    4 77  0.001725111 0.7045744
+#> 93  State 2     lecture_view_count_z    5 70 -0.033342483 0.9192693
+#> 94  State 2     lecture_view_count_z    6 69 -0.067222141 0.7630382
+#> 95  State 2     lecture_view_count_z    7 65 -0.072834273 0.8187826
+#> 96  State 2     lecture_view_count_z    8 66  0.107702021 0.8303843
+#> 97  State 2 course_view_regularity_z    1 68  0.001932579 0.6614051
+#> 98  State 2 course_view_regularity_z    2 64 -0.027398882 0.4893620
+#> 99  State 2 course_view_regularity_z    3 67 -0.138448391 0.7310073
+#> 100 State 2 course_view_regularity_z    4 77 -0.030358584 0.5791080
+#> 101 State 2 course_view_regularity_z    5 70  0.018839273 0.6719685
+#> 102 State 2 course_view_regularity_z    6 69  0.030246130 0.6080084
+#> 103 State 2 course_view_regularity_z    7 65 -0.009713924 0.5654570
+#> 104 State 2 course_view_regularity_z    8 66  0.102612716 0.6472534
+#> 105 State 2          session_count_z    1 68 -0.077868849 0.4463224
+#> 106 State 2          session_count_z    2 64 -0.068071281 0.4343325
+#> 107 State 2          session_count_z    3 67 -0.073947601 0.4554347
+#> 108 State 2          session_count_z    4 77 -0.054966680 0.4716091
+#> 109 State 2          session_count_z    5 70 -0.094958298 0.5110871
+#> 110 State 2          session_count_z    6 69 -0.031211587 0.4421082
+#> 111 State 2          session_count_z    7 65 -0.119264134 0.4233787
+#> 112 State 2          session_count_z    8 66  0.009112234 0.4269261
+#> 113 State 2         total_duration_z    1 68 -0.083182622 0.6268488
+#> 114 State 2         total_duration_z    2 64 -0.074987900 0.6128355
+#> 115 State 2         total_duration_z    3 67 -0.046444865 0.6256548
+#> 116 State 2         total_duration_z    4 77 -0.065883698 0.5873284
+#> 117 State 2         total_duration_z    5 70 -0.085124183 0.6242334
+#> 118 State 2         total_duration_z    6 69 -0.094654909 0.5483335
+#> 119 State 2         total_duration_z    7 65 -0.097549859 0.5774661
+#> 120 State 2         total_duration_z    8 66 -0.126316221 0.5226886
+#> 121 State 2            active_days_z    1 68 -0.033462896 0.5349500
+#> 122 State 2            active_days_z    2 64  0.001872516 0.5026754
+#> 123 State 2            active_days_z    3 67 -0.060651865 0.5239523
+#> 124 State 2            active_days_z    4 77  0.007594350 0.5636760
+#> 125 State 2            active_days_z    5 70 -0.018253372 0.4650798
+#> 126 State 2            active_days_z    6 69  0.053760822 0.5156581
+#> 127 State 2            active_days_z    7 65 -0.029647877 0.4843157
+#> 128 State 2            active_days_z    8 66  0.006764321 0.5577440
+#> 129 State 3      course_view_count_z    1 40  1.042802470 0.6183487
 #> 130 State 3      course_view_count_z    2 45  1.035809957 0.5957925
-#> 131 State 3      course_view_count_z    3 39  1.038353409 0.6073923
-#> 132 State 3      course_view_count_z    4 37  1.119909268 0.6740090
-#> 133 State 3      course_view_count_z    5 41  1.105970347 0.6599101
-#> 134 State 3      course_view_count_z    6 38  1.009366029 0.8112830
-#> 135 State 3      course_view_count_z    7 43  1.116840748 0.7007953
-#> 136 State 3      course_view_count_z    8 39  1.120202903 0.5586036
-#> 137 State 3    forum_consume_count_z    1 37  1.060530527 0.5550932
+#> 131 State 3      course_view_count_z    3 40  1.027074249 0.6037836
+#> 132 State 3      course_view_count_z    4 38  1.106672198 0.6698272
+#> 133 State 3      course_view_count_z    5 42  1.074350716 0.6832653
+#> 134 State 3      course_view_count_z    6 39  0.993110754 0.8069478
+#> 135 State 3      course_view_count_z    7 44  1.101386254 0.7001442
+#> 136 State 3      course_view_count_z    8 41  1.100000230 0.5519107
+#> 137 State 3    forum_consume_count_z    1 40  1.008800777 0.5748891
 #> 138 State 3    forum_consume_count_z    2 45  0.916750466 0.6614935
-#> 139 State 3    forum_consume_count_z    3 39  0.878842615 0.6664326
-#> 140 State 3    forum_consume_count_z    4 37  0.866455108 0.7361243
-#> 141 State 3    forum_consume_count_z    5 41  0.856550227 0.7103010
-#> 142 State 3    forum_consume_count_z    6 38  1.040984657 0.9433707
-#> 143 State 3    forum_consume_count_z    7 43  0.935097351 0.8075867
-#> 144 State 3    forum_consume_count_z    8 39  0.951221845 0.8143764
-#> 145 State 3 forum_contribute_count_z    1 37  0.744573372 0.8402904
+#> 139 State 3    forum_consume_count_z    3 40  0.872396430 0.6590952
+#> 140 State 3    forum_consume_count_z    4 38  0.847982290 0.7349836
+#> 141 State 3    forum_consume_count_z    5 42  0.860653974 0.7020892
+#> 142 State 3    forum_consume_count_z    6 39  1.019475579 0.9405166
+#> 143 State 3    forum_consume_count_z    7 44  0.902949666 0.8261366
+#> 144 State 3    forum_consume_count_z    8 41  0.954302855 0.7964229
+#> 145 State 3 forum_contribute_count_z    1 40  0.693559599 0.8306514
 #> 146 State 3 forum_contribute_count_z    2 45  0.701131502 0.7039285
-#> 147 State 3 forum_contribute_count_z    3 39  0.581278194 0.8655779
-#> 148 State 3 forum_contribute_count_z    4 37  0.677780373 0.9154673
-#> 149 State 3 forum_contribute_count_z    5 41  0.594894241 0.9203862
-#> 150 State 3 forum_contribute_count_z    6 38  0.851502508 1.0461683
-#> 151 State 3 forum_contribute_count_z    7 43  0.767768492 0.9404672
-#> 152 State 3 forum_contribute_count_z    8 39  0.739859333 0.8133469
-#> 153 State 3     lecture_view_count_z    1 37  0.797925949 0.8743519
+#> 147 State 3 forum_contribute_count_z    3 40  0.573366268 0.8558728
+#> 148 State 3 forum_contribute_count_z    4 38  0.664384191 0.9067794
+#> 149 State 3 forum_contribute_count_z    5 42  0.611026264 0.9150846
+#> 150 State 3 forum_contribute_count_z    6 39  0.840302299 1.0346781
+#> 151 State 3 forum_contribute_count_z    7 44  0.753739512 0.9341140
+#> 152 State 3 forum_contribute_count_z    8 41  0.759917128 0.8214357
+#> 153 State 3     lecture_view_count_z    1 40  0.800586505 0.9075586
 #> 154 State 3     lecture_view_count_z    2 45  0.676351723 0.7384178
-#> 155 State 3     lecture_view_count_z    3 39  0.761628793 0.6786451
-#> 156 State 3     lecture_view_count_z    4 37  0.719658922 1.0723775
-#> 157 State 3     lecture_view_count_z    5 41  0.631672443 0.9205867
-#> 158 State 3     lecture_view_count_z    6 38  0.799215712 0.7858425
-#> 159 State 3     lecture_view_count_z    7 43  0.768138074 0.8279586
-#> 160 State 3     lecture_view_count_z    8 39  0.755767361 0.6135405
-#> 161 State 3 course_view_regularity_z    1 37  0.867731721 0.7131852
+#> 155 State 3     lecture_view_count_z    3 40  0.745356697 0.6777472
+#> 156 State 3     lecture_view_count_z    4 38  0.738147221 1.0639087
+#> 157 State 3     lecture_view_count_z    5 42  0.616933201 0.9142942
+#> 158 State 3     lecture_view_count_z    6 39  0.778062311 0.7866055
+#> 159 State 3     lecture_view_count_z    7 44  0.786777918 0.8275631
+#> 160 State 3     lecture_view_count_z    8 41  0.672313944 0.7224356
+#> 161 State 3 course_view_regularity_z    1 40  0.872485794 0.6947493
 #> 162 State 3 course_view_regularity_z    2 45  1.000221491 0.6139256
-#> 163 State 3 course_view_regularity_z    3 39  0.963403774 0.5989894
-#> 164 State 3 course_view_regularity_z    4 37  1.031200439 0.6640876
-#> 165 State 3 course_view_regularity_z    5 41  0.924299958 0.5307657
-#> 166 State 3 course_view_regularity_z    6 38  0.933549715 0.7855345
-#> 167 State 3 course_view_regularity_z    7 43  0.990705450 0.5496067
-#> 168 State 3 course_view_regularity_z    8 39  0.900219013 0.6810125
-#> 169 State 3          session_count_z    1 37  1.175281639 0.4931706
+#> 163 State 3 course_view_regularity_z    3 40  0.955261976 0.5934983
+#> 164 State 3 course_view_regularity_z    4 38  1.020934827 0.6581016
+#> 165 State 3 course_view_regularity_z    5 42  0.889742632 0.5700859
+#> 166 State 3 course_view_regularity_z    6 39  0.933943846 0.7751335
+#> 167 State 3 course_view_regularity_z    7 44  0.996000167 0.5443126
+#> 168 State 3 course_view_regularity_z    8 41  0.859583322 0.6922198
+#> 169 State 3          session_count_z    1 40  1.127041356 0.5057865
 #> 170 State 3          session_count_z    2 45  1.072255726 0.5524389
-#> 171 State 3          session_count_z    3 39  1.089512515 0.4559592
-#> 172 State 3          session_count_z    4 37  1.164173688 0.5372274
-#> 173 State 3          session_count_z    5 41  1.156099247 0.5048692
-#> 174 State 3          session_count_z    6 38  1.152129164 0.5598826
-#> 175 State 3          session_count_z    7 43  1.114954655 0.4767611
-#> 176 State 3          session_count_z    8 39  1.154635491 0.5243126
-#> 177 State 3         total_duration_z    1 37  1.055054385 0.6455892
+#> 171 State 3          session_count_z    3 40  1.072599836 0.4626117
+#> 172 State 3          session_count_z    4 38  1.145772474 0.5419224
+#> 173 State 3          session_count_z    5 42  1.137815477 0.5125587
+#> 174 State 3          session_count_z    6 39  1.136620841 0.5608914
+#> 175 State 3          session_count_z    7 44  1.099257898 0.4825517
+#> 176 State 3          session_count_z    8 41  1.130613682 0.5230100
+#> 177 State 3         total_duration_z    1 40  0.991692121 0.6631334
 #> 178 State 3         total_duration_z    2 45  1.002195377 0.6400107
-#> 179 State 3         total_duration_z    3 39  0.934033379 0.5918536
-#> 180 State 3         total_duration_z    4 37  1.058515289 0.6186614
-#> 181 State 3         total_duration_z    5 41  0.904499472 0.7758679
-#> 182 State 3         total_duration_z    6 38  1.075805094 0.8877909
-#> 183 State 3         total_duration_z    7 43  1.035816394 0.8116323
-#> 184 State 3         total_duration_z    8 39  1.026662749 0.8090567
-#> 185 State 3            active_days_z    1 37  1.027664781 0.7031206
+#> 179 State 3         total_duration_z    3 40  0.925877471 0.5864893
+#> 180 State 3         total_duration_z    4 38  1.035483743 0.6265418
+#> 181 State 3         total_duration_z    5 42  0.927551767 0.7807740
+#> 182 State 3         total_duration_z    6 39  1.073777005 0.8761231
+#> 183 State 3         total_duration_z    7 44  1.014972531 0.8139679
+#> 184 State 3         total_duration_z    8 41  1.030361014 0.8045937
+#> 185 State 3            active_days_z    1 40  0.992480587 0.6955669
 #> 186 State 3            active_days_z    2 45  0.959058770 0.5577470
-#> 187 State 3            active_days_z    3 39  1.084139641 0.5075338
-#> 188 State 3            active_days_z    4 37  0.985875158 0.6343432
-#> 189 State 3            active_days_z    5 41  0.978792702 0.7037990
-#> 190 State 3            active_days_z    6 38  0.999906645 0.6489657
-#> 191 State 3            active_days_z    7 43  1.026102908 0.5966757
-#> 192 State 3            active_days_z    8 39  1.049049466 0.6286819
+#> 187 State 3            active_days_z    3 40  1.068648006 0.5104755
+#> 188 State 3            active_days_z    4 38  0.975959026 0.6286910
+#> 189 State 3            active_days_z    5 42  0.969866956 0.6975656
+#> 190 State 3            active_days_z    6 39  0.980357277 0.6519036
+#> 191 State 3            active_days_z    7 44  1.022145553 0.5902808
+#> 192 State 3            active_days_z    8 41  0.984333298 0.6781882
 #>            median          min          max
-#> 1   -1.1780214839 -2.441714462 -0.056741955
+#> 1   -1.2197193997 -2.441714462 -0.056741955
 #> 2   -1.1738129210 -2.282880778  0.317370772
-#> 3   -1.1024039796 -2.569392597  0.485835364
+#> 3   -1.1527530087 -2.569392597  0.485835364
 #> 4   -1.1536389884 -2.294165332  0.568021376
-#> 5   -0.9700755812 -2.161584892  0.340849891
-#> 6   -1.0741903294 -2.041623837  0.086582299
-#> 7   -1.1816386126 -2.257978024 -0.424144212
+#> 5   -0.9482854084 -2.161584892  0.340849891
+#> 6   -1.0261989363 -2.041623837  0.086582299
+#> 7   -1.2634073294 -2.257978024 -0.424144212
 #> 8   -1.1628345379 -2.787672706  0.086282718
-#> 9   -1.1923402950 -2.333437032  0.623233291
-#> 10  -1.0713353969 -2.690121066  0.994605225
-#> 11  -1.2849085912 -2.581749169  0.461027692
+#> 9   -1.1978776654 -2.333437032  0.623233291
+#> 10  -1.0765775231 -2.690121066  0.994605225
+#> 11  -1.2971448551 -2.581749169  0.461027692
 #> 12  -0.9598636067 -2.236838588  0.751014349
-#> 13  -0.9504530747 -2.053496322  0.286265807
-#> 14  -1.0617298567 -2.192339698  0.279774110
+#> 13  -0.9796430973 -2.053496322  0.286265807
+#> 14  -1.0740111162 -2.192339698  0.279774110
 #> 15  -0.9776756388 -2.287136016  0.186133504
 #> 16  -1.0909706125 -2.279638166 -0.027222181
-#> 17  -1.2478621938 -2.357512782  0.951939420
-#> 18  -0.8367559524 -2.790125959  1.750096348
-#> 19  -0.7768466136 -2.531014002  1.330972332
+#> 17  -1.2529133687 -2.357512782  0.951939420
+#> 18  -1.0312561253 -2.790125959  1.750096348
+#> 19  -0.8106988336 -2.531014002  1.330972332
 #> 20  -0.7145832813 -2.490850934  0.929375772
 #> 21  -0.7779739154 -1.961914508  1.520797131
 #> 22  -0.8749986837 -2.010155239  0.962876975
 #> 23  -0.8302674456 -2.075079214  0.907863195
 #> 24  -0.9079008557 -2.148728362  0.399683109
-#> 25  -0.9388355509 -2.283910459  0.940020553
-#> 26  -1.1047875424 -2.327161951  1.269971921
-#> 27  -0.8419260690 -2.446019043  1.583769413
+#> 25  -0.9782758944 -2.283910459  0.940020553
+#> 26  -1.1220992894 -2.327161951  1.269971921
+#> 27  -0.8900901283 -2.446019043  1.583769413
 #> 28  -0.8611104534 -2.327161951  1.109582361
-#> 29  -0.5241962840 -2.043360415  1.011936962
-#> 30  -0.7789118105 -2.628684375  0.290673491
-#> 31  -0.7584121728 -2.231782912  0.981249069
+#> 29  -0.5276403443 -2.043360415  1.011936962
+#> 30  -0.7892009308 -2.628684375  0.185764925
+#> 31  -0.8005817751 -2.231782912  0.640481856
 #> 32  -1.2575486190 -2.515318863  0.742025750
-#> 33  -1.2152621063 -3.448745930  0.118764251
-#> 34  -1.0411638901 -2.162816759 -0.009355697
-#> 35  -1.0524410345 -3.685309282 -0.171697029
+#> 33  -1.2587495731 -3.448745930  0.118764251
+#> 34  -1.1573696608 -2.162816759 -0.009355697
+#> 35  -1.0596391275 -3.685309282 -0.171697029
 #> 36  -1.2725633898 -2.291772294 -0.317055043
 #> 37  -1.0339939096 -2.229921842  0.233221573
 #> 38  -1.0207459711 -2.658297613 -0.165329455
-#> 39  -1.0944980473 -2.284452312 -0.350188622
+#> 39  -1.1198899738 -2.284452312 -0.384553368
 #> 40  -1.1573482890 -3.271820443 -0.311887618
 #> 41  -1.4003769219 -2.275976566 -0.678491537
-#> 42  -1.0322485381 -2.488433061 -0.383205828
-#> 43  -1.3576527614 -2.935178696 -0.206729849
+#> 42  -1.1353877259 -2.488433061 -0.528247174
+#> 43  -1.3662344074 -2.935178696 -0.206729849
 #> 44  -1.3213685545 -2.345382034 -0.490736365
-#> 45  -0.9713449741 -1.896037778 -0.323545638
-#> 46  -1.1229331118 -2.487762882 -0.577001204
+#> 45  -0.9784119381 -1.896037778 -0.323545638
+#> 46  -1.1324927818 -2.487762882 -0.577001204
 #> 47  -1.1465055676 -2.318021649 -0.031069296
 #> 48  -1.2202585590 -2.629250834 -0.228483863
-#> 49  -1.1643100314 -2.236037156  0.079908825
-#> 50  -1.1920087488 -2.614175204  0.477467589
-#> 51  -1.1276646107 -2.643115488  0.388577206
+#> 49  -1.1926857647 -2.236037156  0.079908825
+#> 50  -1.2105827836 -2.614175204  0.477467589
+#> 51  -1.1777672472 -2.643115488  0.388577206
 #> 52  -1.0219270378 -2.463368356  0.111296832
-#> 53  -1.0000093456 -1.944401827  0.679337884
-#> 54  -0.9306272116 -2.118880694 -0.046440418
-#> 55  -0.9018422674 -2.072699062  0.044291692
+#> 53  -1.0269344996 -1.944401827  0.679337884
+#> 54  -0.9384607486 -2.118880694 -0.046440418
+#> 55  -0.9309678185 -2.072699062  0.044291692
 #> 56  -1.1031020829 -2.433490005  0.205577289
 #> 57  -1.3315769240 -3.139834655 -0.204181010
 #> 58  -1.1795593424 -2.560506865 -0.258927661
 #> 59  -1.2923666554 -3.944852990 -0.433899274
 #> 60  -1.0883499632 -2.391429101 -0.639602149
-#> 61  -0.8463575299 -2.026798755  0.415011174
-#> 62  -1.0883499632 -2.319232440  0.237481317
+#> 61  -0.8491684144 -2.026798755  0.415011174
+#> 62  -1.1227198932 -2.319232440  0.237481317
 #> 63  -1.2779689485 -2.265805444 -0.228172445
 #> 64  -1.1344102388 -3.539326069 -0.342665646
-#> 65  -0.1229680877 -1.371619961  1.152751263
-#> 66  -0.0607224666 -1.348217305  1.420225378
-#> 67  -0.0659760662 -1.382919999  1.207208633
+#> 65  -0.1965260375 -1.371619961  1.152751263
+#> 66  -0.0853009859 -1.348217305  1.420225378
+#> 67  -0.0709583149 -1.382919999  1.207208633
 #> 68   0.0174265708 -1.206199624  0.965432023
 #> 69  -0.0660578932 -1.856442263  1.101531035
-#> 70  -0.0023825514 -1.251147272  1.228290932
-#> 71  -0.1687217597 -1.263407329  0.989011050
-#> 72  -0.1095458410 -1.519056890  1.099280755
-#> 73  -0.0245961395 -1.602926651  1.182542132
-#> 74   0.0267455154 -1.317272041  1.311917346
-#> 75  -0.1547976050 -1.750534531  1.651343267
-#> 76   0.0461941899 -1.492582109  1.600501949
-#> 77  -0.0359574248 -1.767818364  1.748194450
-#> 78   0.0005990858 -1.270511267  1.175024245
-#> 79  -0.0027067907 -1.130555420  1.258460148
-#> 80   0.0236469929 -2.370342922  1.299030728
+#> 70  -0.0350294799 -1.251147272  1.228290932
+#> 71  -0.1717444338 -1.263407329  0.989011050
+#> 72  -0.1106658478 -1.519056890  1.099280755
+#> 73  -0.0578224073 -1.602926651  1.182542132
+#> 74   0.0088566623 -1.317272041  1.311917346
+#> 75  -0.1614309117 -1.750534531  1.651343267
+#> 76  -0.0005731289 -1.492582109  1.600501949
+#> 77  -0.0562760595 -1.767818364  1.748194450
+#> 78  -0.0116821736 -1.270511267  1.175024245
+#> 79  -0.0041179979 -1.221399409  1.258460148
+#> 80   0.0134873563 -2.370342922  1.205873146
 #> 81   0.0306549835 -1.793112166  1.854422133
 #> 82  -0.0995423712 -2.290939094  2.780947264
 #> 83  -0.0264801127 -2.386512292  3.065582273
-#> 84   0.0385073968 -1.841386295  2.007678318
-#> 85  -0.0134309767 -1.863992297  2.183154890
+#> 84   0.0197410097 -1.841386295  2.007678318
+#> 85  -0.0476135712 -1.863992297  2.183154890
 #> 86  -0.0330976713 -1.128177118  1.950982168
-#> 87  -0.0090685960 -1.273863634  1.738985162
-#> 88  -0.0095057782 -2.391231327  2.025786964
-#> 89  -0.1975408498 -1.765763527  2.442048894
-#> 90   0.0146329476 -2.294311413  1.664321765
+#> 87  -0.0483938623 -1.473184388  1.738985162
+#> 88  -0.0354882388 -2.391231327  1.433099103
+#> 89  -0.2261009823 -1.765763527  1.209507566
+#> 90   0.0186127754 -2.294311413  1.664321765
 #> 91  -0.1288998538 -1.602743146  1.850984013
-#> 92  -0.0184171584 -1.299042190  2.064931779
-#> 93  -0.0061584775 -2.204600683  2.058092410
-#> 94   0.0071574758 -1.918919272  1.489101077
-#> 95  -0.0558685378 -1.796190874  1.588291183
-#> 96   0.0074993640 -1.663554574  2.748027823
-#> 97   0.0566884474 -1.596412494  1.408600772
-#> 98  -0.0628359931 -0.978849842  1.077513752
+#> 92  -0.0290478544 -1.299042190  2.064931779
+#> 93  -0.0896594957 -2.204600683  2.058092410
+#> 94   0.0142913936 -1.918919272  1.489101077
+#> 95  -0.0706845036 -1.796190874  1.514623839
+#> 96   0.0545042920 -1.606119545  2.748027823
+#> 97   0.0016458812 -1.596412494  1.408600772
+#> 98  -0.0868864128 -0.978849842  1.077513752
 #> 99  -0.2623744154 -1.927744004  1.760035944
 #> 100 -0.0101547972 -1.612156608  1.803491983
 #> 101  0.0221074342 -2.111127070  1.658002532
-#> 102  0.0719372437 -1.148538876  1.317587411
-#> 103 -0.0180066152 -1.249285789  1.662120057
+#> 102  0.0593938792 -1.148538876  1.317587411
+#> 103 -0.0690223994 -1.249285789  1.662120057
 #> 104  0.0978452024 -1.359736661  1.849675983
-#> 105 -0.0538006724 -0.782838769  0.808613201
-#> 106 -0.1024523900 -0.946989008  0.919871011
-#> 107 -0.0268067276 -0.966405249  0.892800336
+#> 105 -0.0883055934 -1.005838658  0.808613201
+#> 106 -0.1248855135 -0.946989008  0.919871011
+#> 107 -0.0467981856 -1.066362539  0.892800336
 #> 108 -0.0464431249 -1.039358236  0.854272094
-#> 109  0.0218697665 -1.365096664  0.820968898
-#> 110  0.0235238952 -0.795373967  0.954824487
-#> 111 -0.0285654045 -1.007320246  0.817707024
-#> 112 -0.0177037257 -0.783670517  1.111621854
-#> 113 -0.0229370554 -1.636215425  1.518932530
-#> 114 -0.0629412976 -1.344464137  1.520568449
-#> 115  0.0091038134 -2.149126126  1.739441543
-#> 116  0.0371502215 -1.793147983  1.140021115
-#> 117 -0.0828920844 -1.800219230  1.872695851
+#> 109  0.0014800642 -1.365096664  0.820968898
+#> 110 -0.0667309446 -1.122933112  0.954824487
+#> 111 -0.0631932203 -1.199050272  0.817707024
+#> 112 -0.0178958217 -0.783670517  1.111621854
+#> 113 -0.0571638213 -1.636215425  1.518932530
+#> 114 -0.0783277116 -1.344464137  1.520568449
+#> 115  0.0048082537 -2.149126126  1.739441543
+#> 116  0.0349074596 -1.793147983  1.140021115
+#> 117 -0.0940750072 -1.800219230  1.760981321
 #> 118 -0.1271541777 -1.462311396  1.432638748
-#> 119 -0.0516888532 -1.560547431  1.129137014
-#> 120 -0.0990574112 -1.141643237  1.813159581
+#> 119 -0.0864543947 -1.560547431  1.129137014
+#> 120 -0.1125429128 -1.141643237  1.019444853
 #> 121 -0.0247505004 -1.456491206  1.304264762
-#> 122 -0.0052732479 -1.179559342  1.352177783
-#> 123 -0.0046967842 -1.077749810  1.068418643
+#> 122 -0.0450295306 -1.179559342  1.352177783
+#> 123 -0.1643524204 -1.077749810  1.068418643
 #> 124 -0.0858461729 -0.950439771  1.456452908
-#> 125 -0.0176324485 -0.846357530  1.225455174
-#> 126  0.0420202855 -0.866348229  1.167195411
+#> 125 -0.0232933582 -0.846357530  1.225455174
+#> 126 -0.1774189831 -0.866348229  1.167195411
 #> 127  0.0000000000 -0.992284820  1.067964858
-#> 128 -0.0390442991 -1.067490034  1.279956973
-#> 129  1.1170442930 -0.490757837  2.407555673
+#> 128  0.0611662599 -1.067490034  1.279956973
+#> 129  1.0866515306 -0.490757837  2.407555673
 #> 130  1.0784957816  0.068840156  2.745791953
-#> 131  1.1057605815 -0.446987849  2.352215186
-#> 132  1.0769620767 -0.062575641  3.199839213
-#> 133  1.0426781622 -0.361269538  2.775731810
-#> 134  0.9293321375 -1.014299621  3.394746388
-#> 135  0.9526199949  0.163236674  4.198739822
-#> 136  1.0132056338 -0.065292850  2.460937875
-#> 137  1.0584002963 -0.383884220  2.140566187
+#> 131  1.0928340246 -0.446987849  2.352215186
+#> 132  1.0317159009 -0.062575641  3.199839213
+#> 133  1.0188569186 -0.361269538  2.775731810
+#> 134  0.9254510474 -1.014299621  3.394746388
+#> 135  0.9432801475  0.163236674  4.198739822
+#> 136  0.9934104270 -0.065292850  2.460937875
+#> 137  0.9882484149 -0.383884220  2.140566187
 #> 138  0.9196041788 -0.570221919  2.119620924
-#> 139  0.7691295932 -0.685606578  2.514826748
-#> 140  0.8707471728 -0.953819386  2.645906912
-#> 141  0.9058192096 -1.070244485  2.108104459
-#> 142  0.8713090434 -1.716971075  3.181400434
-#> 143  1.0040993047 -0.934115748  2.518257273
+#> 139  0.7607098320 -0.685606578  2.514826748
+#> 140  0.8518905071 -0.953819386  2.645906912
+#> 141  0.9355615568 -1.070244485  2.108104459
+#> 142  0.8639089502 -1.716971075  3.181400434
+#> 143  0.9955540928 -0.934115748  2.518257273
 #> 144  0.9862443751 -0.974581060  2.640491241
-#> 145  0.6697554182 -0.938150414  2.343266936
+#> 145  0.5571032329 -0.938150414  2.343266936
 #> 146  0.7386954485 -1.595306627  2.217287753
-#> 147  0.4664573691 -0.859291808  3.177613519
-#> 148  0.5291364765 -0.513867827  3.564940351
-#> 149  0.7805149298 -1.459812785  2.378915094
-#> 150  0.8356320154 -1.225756298  4.098576075
-#> 151  0.8164156074 -1.182410666  3.279601492
+#> 147  0.4452617280 -0.859291808  3.177613519
+#> 148  0.4851431082 -0.513867827  3.564940351
+#> 149  0.8097365956 -1.459812785  2.378915094
+#> 150  0.8123252721 -1.225756298  4.098576075
+#> 151  0.7772586353 -1.182410666  3.279601492
 #> 152  0.7862355895 -1.038178486  2.697860987
-#> 153  0.8083730921 -0.801480917  3.631343159
+#> 153  0.8058887989 -0.801480917  3.631343159
 #> 154  0.7606176391 -1.122099289  2.427326941
-#> 155  0.7897385407 -0.715975362  2.321189126
+#> 155  0.7758547429 -0.715975362  2.321189126
 #> 156  0.9014296715 -1.275287127  3.905120922
-#> 157  0.6592230545 -1.736172870  2.966602856
-#> 158  0.9325613341 -0.671052251  2.915116168
-#> 159  0.6174069409 -0.574427341  3.668729330
-#> 160  0.8271768800 -0.704295627  2.273424855
-#> 161  0.9520752058 -0.310467109  2.405666579
+#> 157  0.6235149230 -1.736172870  2.966602856
+#> 158  0.9196201099 -0.671052251  2.915116168
+#> 159  0.6808002786 -0.574427341  3.668729330
+#> 160  0.7708329476 -1.663554574  2.273424855
+#> 161  0.9819840025 -0.310467109  2.405666579
 #> 162  1.0491745833 -0.231081262  2.460548290
 #> 163  1.1076455051 -0.458091547  2.256589528
-#> 164  1.0917599658 -0.380755599  2.103566104
-#> 165  0.8668293140 -0.273664620  2.046794969
-#> 166  0.9486380095 -0.860965784  2.444604228
+#> 164  1.0880585830 -0.380755599  2.103566104
+#> 165  0.8668293140 -0.527107717  2.046794969
+#> 166  0.9489208148 -0.860965784  2.444604228
 #> 167  0.9285156964  0.167625827  2.503192858
-#> 168  0.9225123302 -1.074455537  2.705519355
-#> 169  1.1059225844  0.126314622  2.425839604
+#> 168  0.8834584888 -1.074455537  2.705519355
+#> 169  1.0707434073  0.126314622  2.425839604
 #> 170  0.9198710111  0.251911922  2.504603042
-#> 171  1.0088861913  0.059481612  1.982803517
-#> 172  1.0843393304 -0.046443125  2.522724786
-#> 173  1.0470396847  0.284705425  2.513120048
-#> 174  1.1311284381 -0.017514236  2.356262166
-#> 175  1.0831655355  0.261800484  2.371031100
-#> 176  1.0615939070  0.135259117  2.323598687
-#> 177  0.9980755309 -0.477383452  2.965560982
+#> 171  1.0037014774  0.059481612  1.982803517
+#> 172  1.0662455967 -0.046443125  2.522724786
+#> 173  1.0347866266  0.284705425  2.513120048
+#> 174  1.1102901127 -0.017514236  2.356262166
+#> 175  1.0592419796  0.261800484  2.371031100
+#> 176  1.0341024497  0.135259117  2.323598687
+#> 177  0.9612388940 -0.477383452  2.965560982
 #> 178  1.0023171993 -0.063657178  2.444230525
-#> 179  0.9895685704 -0.357558709  2.384461764
-#> 180  0.9321014198  0.086869069  2.589674004
-#> 181  0.8821967932 -1.632718838  2.868427070
-#> 182  0.9639346905 -0.804177479  4.129486627
-#> 183  1.0763141382 -0.926078127  2.759303280
+#> 179  0.9413679240 -0.357558709  2.384461764
+#> 180  0.9278205986  0.086869069  2.589674004
+#> 181  0.8957001886 -1.632718838  2.868427070
+#> 182  0.9943666090 -0.804177479  4.129486627
+#> 183  1.0648631623 -0.926078127  2.759303280
 #> 184  0.8531985934 -0.715837099  3.631249696
-#> 185  1.0642715192 -0.101895684  2.509157747
+#> 185  0.8519799913 -0.101895684  2.509157747
 #> 186  0.7033229627  0.190901947  2.514108808
 #> 187  1.0684186429 -0.004696784  1.926886024
 #> 188  1.0669452913 -0.374044039  2.132007164
 #> 189  0.8589766151 -0.431994989  3.090086607
-#> 190  0.8819436729 -0.212994825  2.675291508
+#> 190  0.7023383643 -0.212994825  2.675291508
 #> 191  1.0453481792 -0.026047923  2.463677777
-#> 192  0.9129848974 -0.155235085  2.670776360
+#> 192  0.9129848974 -0.400028874  2.670776360
 ```
