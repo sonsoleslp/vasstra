@@ -52,9 +52,13 @@ for data with different column names:
 fit <- vasstra(
   engagement,
   id   = "user_id",            # one row per subject and time point
-  time = "sequence_position"   # the ordering column
+  time = "sequence_position",  # the ordering column
+  n_states = 3, n_trajectories = 3
 )
 ```
+
+The counts are named here so that this section stays about the roles; left
+out, they are chosen for you, which is the next section.
 
 `variables` was left out on purpose: the numeric columns that are not the
 `id` or `time` become the indicators (columns ending in `"_z"` are preferred
@@ -68,7 +72,8 @@ fit <- vasstra(
   engagement,
   id        = "user_id",
   time      = "sequence_position",
-  variables = c("session_count_z", "total_duration_z", "active_days_z")
+  variables = c("session_count_z", "total_duration_z", "active_days_z"),
+  n_states = 3, n_trajectories = 3
 )
 ```
 
