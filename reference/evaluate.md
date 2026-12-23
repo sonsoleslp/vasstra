@@ -18,7 +18,7 @@ evaluate(x, n_states = NULL, ...)
 evaluate(x, n_trajectories = NULL, ...)
 
 # S3 method for class 'vasstra'
-evaluate(x, ...)
+evaluate(x, n_states = NULL, n_trajectories = NULL, ...)
 ```
 
 ## Arguments
@@ -79,22 +79,17 @@ data$views <- level + rnorm(nrow(data), sd = 0.4)
 data$duration <- level * 3 + rnorm(nrow(data), sd = 0.4)
 states <- states(data, n_states = 3, lpa_model = "EEI", n_start = 5L)
 #> Detected id = "student", time = "course", variables = 2 numeric indicators.
-evaluate(states)
+# Two candidates rather than the default two-to-six keeps this quick.
+evaluate(states, n_states = 2:3)
 #> VaSSTra clustering evaluation: states (lpa)
 #>   Fitted: 3 states | silhouette 0.950
 #>   Candidates:
 #>  n_states method lpa_model silhouette      bic      aic classification_entropy
-#>         2    lpa       EEI      0.776  146.676  135.592                  1.000
-#>         3    lpa       EEI      0.950 -167.994 -183.830                  1.000
-#>         4    lpa       EEI      0.725 -166.949 -187.535                  0.984
-#>         5    lpa       EEI      0.778 -162.671 -188.007                  0.976
-#>         6    lpa       EEI      0.476 -154.857 -184.943                  0.966
+#>         2    lpa       EEI      0.776  146.676  135.592                      1
+#>         3    lpa       EEI      0.950 -167.994 -183.830                      1
 #>  min_size max_size size_ratio eligible  best fitted
-#>        12       24        2.0     TRUE FALSE  FALSE
-#>        12       12        1.0     TRUE  TRUE   TRUE
-#>         5       12        2.4     TRUE FALSE  FALSE
-#>         2       12        6.0     TRUE FALSE  FALSE
-#>         1       12       12.0    FALSE FALSE  FALSE
+#>        12       24          2     TRUE FALSE  FALSE
+#>        12       12          1     TRUE  TRUE   TRUE
 #>   Fitted states:
 #>    state  n proportion silhouette
 #>  State 1 12      0.333      0.939

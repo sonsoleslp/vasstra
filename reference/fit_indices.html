@@ -148,50 +148,29 @@ of latents' enumeration of other counts.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       -199.23          -199.23     -157.99         -157.99    -102.16</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  awe_individual icl_groups icl_individual clc_groups clc_individual</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         -102.16    -167.99        -167.99    -203.83        -203.83</span>
-<span class="r-in"><span><span class="fu">fit_indices</span><span class="op">(</span><span class="va">states</span>, compare <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">fit_indices</span><span class="op">(</span><span class="va">states</span>, compare <span class="op">=</span> <span class="cn">TRUE</span>, n_states <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> VaSSTra fit indices: states (lpa, from latents)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  candidate n_profiles n_group_classes model log_likelihood n_parameters     aic</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  profiles2          2               1   EEI         -60.80            7  135.59</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  profiles3          3               1   EEI         101.91           10 -183.83</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  profiles4          4               1   EEI         106.77           13 -187.53</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  profiles5          5               1   EEI         110.00           16 -188.01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  profiles6          6               1   EEI         111.47           19 -184.94</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      kic bic_groups bic_individual sabic_groups sabic_individual caic_groups</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   145.59     146.68         146.68       124.81           124.81      153.68</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  -170.83    -167.99        -167.99      -199.23          -199.23     -157.99</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -171.53    -166.95        -166.95      -207.56          -207.56     -153.95</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -169.01    -162.67        -162.67      -212.65          -212.65     -146.67</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -162.94    -154.86        -154.86      -214.21          -214.21     -135.86</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  caic_individual awe_groups awe_individual icl_groups icl_individual clc_groups</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           153.68     192.78         192.78     146.69         146.69     121.61</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          -157.99    -102.16        -102.16    -167.99        -167.99    -203.83</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          -153.95     -79.81         -79.81    -165.40        -165.40    -211.98</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          -146.67     -54.52         -54.52    -159.85        -159.85    -217.19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          -135.86     -25.35         -25.35    -150.44        -150.44    -218.53</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  clc_individual profile_entropy group_entropy avepp_min avepp_max avepp_mean</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          121.61            1.00            NA      1.00         1       1.00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         -203.83            1.00            NA      1.00         1       1.00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         -211.98            0.98            NA      0.97         1       0.99</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         -217.19            0.98            NA      0.86         1       0.96</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         -218.53            0.97            NA      0.87         1       0.96</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          121.61               1            NA         1         1          1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         -203.83               1            NA         1         1          1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  avepp_below group_avepp_min group_avepp_max group_avepp_mean group_avepp_below</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            0              NA              NA               NA                NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            0              NA              NA               NA                NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            0              NA              NA               NA                NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            0              NA              NA               NA                NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            0              NA              NA               NA                NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  converged boundary min_standardized_eigenvalue min_gaussian_mass</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       TRUE    FALSE                        0.18             12.00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       TRUE    FALSE                        0.00             12.00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       TRUE    FALSE                        0.00              4.89</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       TRUE    FALSE                        0.00              1.75</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       TRUE    FALSE                        0.00              1.41</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       TRUE    FALSE                        0.18                12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       TRUE    FALSE                        0.00                12</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  n_best_replicated warnings error</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                  5           &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                  5           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  4           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  1           &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  2           &lt;NA&gt;</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

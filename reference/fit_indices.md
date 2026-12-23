@@ -87,48 +87,27 @@ fit_indices(states)
 #>       -199.23          -199.23     -157.99         -157.99    -102.16
 #>  awe_individual icl_groups icl_individual clc_groups clc_individual
 #>         -102.16    -167.99        -167.99    -203.83        -203.83
-fit_indices(states, compare = TRUE)
+fit_indices(states, compare = TRUE, n_states = 2:3)
 #> VaSSTra fit indices: states (lpa, from latents)
 #>  candidate n_profiles n_group_classes model log_likelihood n_parameters     aic
 #>  profiles2          2               1   EEI         -60.80            7  135.59
 #>  profiles3          3               1   EEI         101.91           10 -183.83
-#>  profiles4          4               1   EEI         106.77           13 -187.53
-#>  profiles5          5               1   EEI         110.00           16 -188.01
-#>  profiles6          6               1   EEI         111.47           19 -184.94
 #>      kic bic_groups bic_individual sabic_groups sabic_individual caic_groups
 #>   145.59     146.68         146.68       124.81           124.81      153.68
 #>  -170.83    -167.99        -167.99      -199.23          -199.23     -157.99
-#>  -171.53    -166.95        -166.95      -207.56          -207.56     -153.95
-#>  -169.01    -162.67        -162.67      -212.65          -212.65     -146.67
-#>  -162.94    -154.86        -154.86      -214.21          -214.21     -135.86
 #>  caic_individual awe_groups awe_individual icl_groups icl_individual clc_groups
 #>           153.68     192.78         192.78     146.69         146.69     121.61
 #>          -157.99    -102.16        -102.16    -167.99        -167.99    -203.83
-#>          -153.95     -79.81         -79.81    -165.40        -165.40    -211.98
-#>          -146.67     -54.52         -54.52    -159.85        -159.85    -217.19
-#>          -135.86     -25.35         -25.35    -150.44        -150.44    -218.53
 #>  clc_individual profile_entropy group_entropy avepp_min avepp_max avepp_mean
-#>          121.61            1.00            NA      1.00         1       1.00
-#>         -203.83            1.00            NA      1.00         1       1.00
-#>         -211.98            0.98            NA      0.97         1       0.99
-#>         -217.19            0.98            NA      0.86         1       0.96
-#>         -218.53            0.97            NA      0.87         1       0.96
+#>          121.61               1            NA         1         1          1
+#>         -203.83               1            NA         1         1          1
 #>  avepp_below group_avepp_min group_avepp_max group_avepp_mean group_avepp_below
 #>            0              NA              NA               NA                NA
 #>            0              NA              NA               NA                NA
-#>            0              NA              NA               NA                NA
-#>            0              NA              NA               NA                NA
-#>            0              NA              NA               NA                NA
 #>  converged boundary min_standardized_eigenvalue min_gaussian_mass
-#>       TRUE    FALSE                        0.18             12.00
-#>       TRUE    FALSE                        0.00             12.00
-#>       TRUE    FALSE                        0.00              4.89
-#>       TRUE    FALSE                        0.00              1.75
-#>       TRUE    FALSE                        0.00              1.41
+#>       TRUE    FALSE                        0.18                12
+#>       TRUE    FALSE                        0.00                12
 #>  n_best_replicated warnings error
 #>                  5           <NA>
 #>                  5           <NA>
-#>                  4           <NA>
-#>                  1           <NA>
-#>                  2           <NA>
 ```

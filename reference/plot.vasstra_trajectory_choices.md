@@ -61,9 +61,16 @@ The tidy candidate data used in the plot, invisibly.
 ## Examples
 
 ``` r
-data("engagement", package = "VaSSTra")
-sequences <- sequences(states(engagement, n_states = 3,
+# Each candidate count is a separate clustering, so a small panel keeps
+# this quick; it reads the same on a real cohort.
+set.seed(1)
+data <- expand.grid(student = 1:14, course = 1:4)
+level <- rep(c(2, 9, 16), length.out = nrow(data))
+data$views <- level + rnorm(nrow(data), sd = 0.4)
+data$duration <- level * 3 + rnorm(nrow(data), sd = 0.4)
+sequences <- sequences(states(data, n_states = 3,
                                lpa_model = "EEI", n_start = 5L))
-options <- trajectory_choices(sequences, n_trajectories = 2:4)
+#> Detected id = "student", time = "course", variables = 2 numeric indicators.
+options <- trajectory_choices(sequences, n_trajectories = 2:3)
 plot(options)
 ```

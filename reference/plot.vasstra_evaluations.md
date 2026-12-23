@@ -58,5 +58,5 @@ data$duration <- level * 3 + rnorm(nrow(data), sd = 0.4)
 fit <- vasstra(data, n_states = 3, n_trajectories = 3,
                lpa_model = "EEI", n_start = 5L)
 #> Detected id = "student", time = "course", variables = 2 numeric indicators.
-plot(evaluate(fit))
+plot(evaluate(fit, n_states = 2:3, n_trajectories = 2:3))
 ```
