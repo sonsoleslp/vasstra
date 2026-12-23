@@ -25,3 +25,4 @@
 ^vignettes/flow-plots\.Rmd$
 ^vignettes/vasstra-tutorial\.Rmd$
 ^dev$
+^figure$

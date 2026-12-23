@@ -19,3 +19,4 @@ docs
 dev/*.html
 dev/*_cache/
 dev/*_files/
+figure/
