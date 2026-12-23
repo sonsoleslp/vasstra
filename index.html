@@ -119,23 +119,24 @@ The VaSSTra method: variables are clustered into states, each subject’s states
 <div class="section level2">
 <h2 id="one-call">One call<a class="anchor" aria-label="anchor" href="#one-call"></a>
 </h2>
-<p><code>vasstra(data)</code> needs nothing else: it detects the subject, time, and indicator roles from the attached metadata and selects the state and trajectory counts automatically, reporting each decision.</p>
+<p><code><a href="reference/vasstra.html">vasstra()</a></code> runs the whole workflow in one call. Name the subject, the time column and the numeric indicators, and it reports every decision it makes on its own:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://sonsoles.me/vasstra/">VaSSTra</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"engagement"</span>, package <span class="op">=</span> <span class="st">"VaSSTra"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="reference/vasstra.html">vasstra</a></span><span class="op">(</span><span class="va">engagement</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/vasstra.html">vasstra</a></span><span class="op">(</span></span>
+<span>  <span class="va">engagement</span>,</span>
+<span>  id        <span class="op">=</span> <span class="st">"user_id"</span>,</span>
+<span>  time      <span class="op">=</span> <span class="st">"sequence_position"</span>,</span>
+<span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"_z$"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">engagement</span><span class="op">)</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; Selected n_states = 3, lpa_model = "VEE" (lpa, bic = 15819.430); see `diagnostics$selection`.</span></span>
-<span><span class="co">#&gt; Registered S3 methods overwritten by 'Nestimate':</span></span>
-<span><span class="co">#&gt;   method            from       </span></span>
-<span><span class="co">#&gt;   plot.net_mlvar    idiographic</span></span>
-<span><span class="co">#&gt;   print.net_mlvar   idiographic</span></span>
-<span><span class="co">#&gt;   summary.net_mlvar idiographic</span></span>
 <span><span class="co">#&gt; Selected n_trajectories = 2 (hamming + pam, silhouette = 0.349); see `diagnostics$selection`.</span></span>
 <span><span class="co">#&gt; VaSSTra Analysis</span></span>
 <span><span class="co">#&gt;   142 subjects | 8 times | 3 states | 2 trajectories</span></span>
 <span><span class="co">#&gt;   hamming + pam | silhouette 0.349</span></span>
 <span><span class="co">#&gt;   report_methods() for the pipeline and every decision behind it</span></span></code></pre></div>
+<p>The <code>engagement</code> data record those roles as metadata, so <code>vasstra(engagement)</code> alone fits the same model; a data frame without metadata falls back to detecting columns that follow a common convention, and names any it cannot find.</p>
 <p>States are estimated by latent profile analysis, fitted with <code>latents</code>, by default; <code>engine</code> switches to another mixture model or to k-means, PAM, or hierarchical clustering. Automatic selection compares 2 through 6 candidates and, unless <code>lpa_model</code> names one, every mclust covariance structure. Here it settles on three states under the <code>"VEE"</code> structure. Naming the states fixes the count instead, and naming any other decision takes it over. This is the fit the figure below is drawn from:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/vasstra.html">vasstra</a></span><span class="op">(</span></span>
@@ -249,8 +250,8 @@ The VaSSTra method: variables are clustered into states, each subject’s states
 <div class="developers">
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
-<li>Mohammed Saqr <br><small class="roles"> Author, maintainer, copyright holder </small>   </li>
-<li>Sonsoles López-Pernas <br><small class="roles"> Author </small>   </li>
+<li>Sonsoles López-Pernas <br><small class="roles"> Author, maintainer, copyright holder </small>   </li>
+<li>Mohammed Saqr <br><small class="roles"> Author, copyright holder </small>   </li>
 </ul>
 </div>
 
@@ -261,7 +262,7 @@ The VaSSTra method: variables are clustered into states, each subject’s states
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Mohammed Saqr, Sonsoles López-Pernas.</p>
+  <p>Developed by Sonsoles López-Pernas, Mohammed Saqr.</p>
 </div>
 
 <div class="pkgdown-footer-right">

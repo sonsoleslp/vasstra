@@ -7,8 +7,9 @@ call, and every part of it can also be run as an explicit step.
 This guide uses the built-in `engagement` data: 142 students measured on
 eight indicators at eight course positions, from the [VaSSTra
 chapter](https://lamethods.org/book1/chapters/ch11-vasstra/ch11-vasstra.html)
-of *Learning Analytics Methods and Tutorials*. It ships analysis-ready
-with attached role metadata, so no column plumbing is needed.
+of *Learning Analytics Methods and Tutorials*. It ships analysis-ready,
+and records its own roles as metadata; the call below names them anyway,
+because your data will not carry them.
 
 ``` r
 
@@ -16,44 +17,52 @@ library(VaSSTra)
 data("engagement", package = "VaSSTra")
 ```
 
-## Using your own data
+## A complete call
 
 [`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md) needs
 three roles: the **subject** (`id`), the **time** column (`time`), and
-the numeric **indicators** (`variables`). The `engagement` data carry
-these as attached metadata, so they are found automatically; your own
-data frame will not, so you name the subject and time columns. On
-`engagement` this is redundant, but it is the call you would write for
-data with different column names (the counts are named only to keep this
-section about the roles; left out, they are chosen for you, which is the
-next section):
+the numeric **indicators** (`variables`). Named in full, with the two
+counts named as well, the whole analysis is this:
 
 ``` r
 
+indicators <- c(
+  "course_view_count_z", "forum_consume_count_z", "forum_contribute_count_z",
+  "lecture_view_count_z", "course_view_regularity_z", "session_count_z",
+  "total_duration_z", "active_days_z"
+)
+
 fit <- vasstra(
   engagement,
-  id   = "user_id",            # one row per subject and time point
-  time = "sequence_position",  # the ordering column
-  n_states = 3, n_trajectories = 3
+  id             = "user_id",            # one row per subject and time point
+  time           = "sequence_position",  # the ordering column
+  variables      = indicators,           # the numeric measurements
+  n_states       = 3,
+  n_trajectories = 3
 )
 #> Selected lpa_model = "VEE" (lpa, bic = 15819.430).
 ```
 
-`variables` was left out on purpose: the numeric columns that are not
-the `id` or `time` become the indicators (columns ending in `"_z"` are
-preferred when present, so a mix of raw and standardized columns picks
-the standardized set; on `engagement` the attached metadata names that
-same set). Name them when you want a particular subset, as here, where
-only the three activity-volume indicators are kept:
+That is the call to copy for your own data, and nothing in it is magic:
+each argument names a column or a count. Everything after this section
+is a way of writing less of it. The `engagement` data carry all three
+roles as attached metadata, so they can be omitted here, and a data
+frame without metadata falls back to detection: the numeric columns that
+are not the `id` or `time` become the indicators (columns ending in
+`"_z"` are preferred when present, so a mix of raw and standardized
+columns picks the standardized set). Name them when you want a
+particular subset, as here, where only the three activity-volume
+indicators are kept:
 
 ``` r
 
-fit <- vasstra(
+fit_three <- vasstra(
   engagement,
-  id        = "user_id",
-  time      = "sequence_position",
-  variables = c("session_count_z", "total_duration_z", "active_days_z"),
-  n_states = 3, n_trajectories = 3
+  id             = "user_id",
+  time           = "sequence_position",
+  variables      = c("session_count_z", "total_duration_z", "active_days_z"),
+  n_states       = 3,
+  n_trajectories = 3
 )
 #> Selected lpa_model = "EEE" (lpa, bic = 7020.937).
 ```
@@ -67,24 +76,14 @@ explicit, and use `state` instead of `variables` when the data already
 carry a categorical state column (the analysis then starts at
 [`sequences()`](https://sonsoles.me/vasstra/reference/sequences.md)).
 
-## One call
-
-[`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md) detects
-the subject, time, and indicator roles from the attached role metadata
-(or common column names), compares two through six states and
-trajectories, and fits the recommended counts. Every automated decision
-is reported as it is made and recorded inside the fit, so the whole
-analysis is one call with no arguments:
+## What the fit contains
 
 ``` r
 
-fit <- vasstra(engagement)
-#> Selected n_states = 3, lpa_model = "VEE" (lpa, bic = 15819.430); see `diagnostics$selection`.
-#> Selected n_trajectories = 2 (hamming + pam, silhouette = 0.349); see `diagnostics$selection`.
 fit
 #> VaSSTra Analysis
-#>   142 subjects | 8 times | 3 states | 2 trajectories
-#>   hamming + pam | silhouette 0.349
+#>   142 subjects | 8 times | 3 states | 3 trajectories
+#>   hamming + pam | silhouette 0.322
 #>   report_methods() for the pipeline and every decision behind it
 ```
 
@@ -95,13 +94,12 @@ and `State 3` the most;
 renames them after inspection, and `state_labels` names them in the
 call.
 
-That call made several decisions on your behalf, and the print above
-shows only their result.
+The print shows the result;
 [`report_methods()`](https://sonsoles.me/vasstra/reference/report_methods.md)
-reads the whole pipeline back: the roles, every option that applied, and
-each automated choice with the criterion and the value that settled it.
-It is the quickest way to write a methods section, or to check that an
-analysis did what you assumed.
+reads the pipeline back: the roles, every option that applied, and the
+basis of each setting, including any choice automation made and the
+criterion that settled it. It is the quickest way to write a methods
+section, or to check that an analysis did what you assumed.
 
 ``` r
 
@@ -116,7 +114,7 @@ report_methods(fit)
 #>     lpa_model      VEE                    (selected by BIC = 15819.43, compared 14 structures)
 #>     standardize    none                   (the default)
 #>     missing        median                 (the default)
-#>     n_states       3                      (selected by BIC = 15819.43, compared 2 to 6)
+#>     n_states       3                      (set by the call)
 #>     labels                                (the default)
 #> 
 #>   Step 2  states to sequences
@@ -126,7 +124,7 @@ report_methods(fit)
 #>   Step 3  sequences to trajectories
 #>     dissimilarity  hamming                (the default)
 #>     method         pam                    (the default)
-#>     n_trajectories 2                      (selected by SILHOUETTE = 0.349, compared 2 to 6)
+#>     n_trajectories 3                      (set by the call)
 #> 
 #>   Step 4  describing the trajectories
 #>     positive       none declared, so the exposure indices are NaN
@@ -229,44 +227,44 @@ fit_indices(fit, compare = TRUE)
 #>  profiles2          2               1   VEE          -7735           54 15577
 #>  profiles3          3               1   VEE          -7685           64 15497
 #>  profiles4          4               1   VEE          -7654           74 15456
-#>  profiles5          5               1   VEE          -7634           84 15436
+#>  profiles5          5               1   VEE          -7632           84 15432
 #>  profiles6          6               1   VEE          -7602           94 15392
 #>    kic bic_groups bic_individual sabic_groups sabic_individual caic_groups
 #>  15634      15849          15849        15678            15678       15903
 #>  15564      15819          15819        15616            15616       15883
 #>  15533      15829          15829        15593            15593       15903
-#>  15523      15859          15859        15592            15592       15943
+#>  15519      15855          15855        15588            15588       15939
 #>  15489      15865          15865        15567            15567       15959
 #>  caic_individual awe_groups awe_individual icl_groups icl_individual clc_groups
 #>            15903      17232          17232      16690          16690      16310
 #>            15883      17459          17459      16816          16816      16366
 #>            15903      17529          17529      16786          16786      16266
-#>            15943      17796          17796      16953          16953      16362
+#>            15939      18126          18126      17283          17283      16692
 #>            15959      18232          18232      17288          17288      16627
 #>  clc_individual profile_entropy group_entropy avepp_min avepp_max avepp_mean
 #>           16310            0.47            NA      0.80      0.85       0.83
 #>           16366            0.60            NA      0.77      0.82       0.80
 #>           16266            0.70            NA      0.77      0.84       0.80
-#>           16362            0.70            NA      0.77      0.86       0.81
+#>           16692            0.61            NA      0.73      0.87       0.78
 #>           16627            0.65            NA      0.74      0.86       0.79
 #>  avepp_below group_avepp_min group_avepp_max group_avepp_mean group_avepp_below
 #>            0              NA              NA               NA                NA
 #>            2              NA              NA               NA                NA
 #>            2              NA              NA               NA                NA
-#>            1              NA              NA               NA                NA
+#>            4              NA              NA               NA                NA
 #>            4              NA              NA               NA                NA
 #>  converged boundary min_standardized_eigenvalue min_gaussian_mass
 #>       TRUE    FALSE                        0.06               362
 #>       TRUE    FALSE                        0.04                90
 #>       TRUE    FALSE                        0.03                26
-#>       TRUE    FALSE                        0.03                24
+#>       TRUE    FALSE                        0.03                35
 #>       TRUE    FALSE                        0.03                19
 #>  n_best_replicated warnings error
-#>                  3           <NA>
-#>                  3           <NA>
+#>                 25           <NA>
+#>                 25           <NA>
+#>                  9           <NA>
 #>                  1           <NA>
-#>                  2           <NA>
-#>                  2           <NA>
+#>                 17           <NA>
 fit_indices(fit, step = "trajectories", compare = TRUE)
 #> VaSSTra fit indices: trajectories (hamming + pam)
 #>  n_trajectories dissimilarity method silhouette mean_within_distance min_size
@@ -276,8 +274,8 @@ fit_indices(fit, step = "trajectories", compare = TRUE)
 #>               5       hamming    pam       0.26                  2.5       13
 #>               6       hamming    pam       0.26                  2.4       13
 #>  max_size size_ratio eligible  best fitted
-#>       115        4.3     TRUE  TRUE   TRUE
-#>        97        4.4     TRUE FALSE  FALSE
+#>       115        4.3     TRUE  TRUE  FALSE
+#>        97        4.4     TRUE FALSE   TRUE
 #>        73        3.5     TRUE FALSE  FALSE
 #>        64        4.9     TRUE FALSE  FALSE
 #>        52        4.0     TRUE FALSE  FALSE
@@ -295,19 +293,28 @@ name.
 
 fit <- set_labels(
   fit,
-  trajectories = c("Mostly average", "Mostly active")
+  trajectories = c("Mostly average", "Mostly active", "Unsettled")
 )
 summary(fit)
-#>       trajectory   n proportion mean_within_distance n_observed unique_states
-#> 1 Mostly average 115       0.81                  3.1          8           2.0
-#> 2  Mostly active  27       0.19                  3.9          8           2.2
+#>       trajectory  n proportion mean_within_distance n_observed unique_states
+#> 1 Mostly average 97       0.68                  2.6          8           1.8
+#> 2  Mostly active 22       0.15                  3.5          8           2.1
+#> 3      Unsettled 23       0.16                  4.2          8           2.5
 #>   transitions entropy complexity volatility integrative_potential
-#> 1         2.3    0.43       0.37       0.49                   NaN
-#> 2         3.0    0.62       0.51       0.58                   NaN
+#> 1         2.0    0.37       0.32       0.45                   NaN
+#> 2         3.2    0.61       0.52       0.59                   NaN
+#> 3         3.2    0.71       0.56       0.65                   NaN
 #>   negative_exposure
 #> 1               NaN
 #> 2               NaN
+#> 3               NaN
 ```
+
+Names are worth choosing from the fit rather than assumed. The first two
+groups are named for the state they mostly sit in, but the third is not
+a level: it spreads across all three states and carries the highest
+entropy, the most states visited and the highest volatility of the
+three, so it is named for being unsettled.
 
 The two exposure indices are `NaN` here because this fit declared no
 `positive_states` or `negative_states`; naming them in

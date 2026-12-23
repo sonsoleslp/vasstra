@@ -2,9 +2,9 @@
 
 ## Authors
 
-- **Mohammed Saqr**. Author, maintainer, copyright holder.
+- **Sonsoles López-Pernas**. Author, maintainer, copyright holder.
 
-- **Sonsoles López-Pernas**. Author.
+- **Mohammed Saqr**. Author, copyright holder.
 
 ## Citation
 

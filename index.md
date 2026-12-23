@@ -56,28 +56,33 @@ install.packages("VaSSTra")
 
 ## One call
 
-`vasstra(data)` needs nothing else: it detects the subject, time, and
-indicator roles from the attached metadata and selects the state and
-trajectory counts automatically, reporting each decision.
+[`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md) runs the
+whole workflow in one call. Name the subject, the time column and the
+numeric indicators, and it reports every decision it makes on its own:
 
 ``` r
 
 library(VaSSTra)
 data("engagement", package = "VaSSTra")
 
-vasstra(engagement)
+vasstra(
+  engagement,
+  id        = "user_id",
+  time      = "sequence_position",
+  variables = grep("_z$", names(engagement), value = TRUE)
+)
 #> Selected n_states = 3, lpa_model = "VEE" (lpa, bic = 15819.430); see `diagnostics$selection`.
-#> Registered S3 methods overwritten by 'Nestimate':
-#>   method            from       
-#>   plot.net_mlvar    idiographic
-#>   print.net_mlvar   idiographic
-#>   summary.net_mlvar idiographic
 #> Selected n_trajectories = 2 (hamming + pam, silhouette = 0.349); see `diagnostics$selection`.
 #> VaSSTra Analysis
 #>   142 subjects | 8 times | 3 states | 2 trajectories
 #>   hamming + pam | silhouette 0.349
 #>   report_methods() for the pipeline and every decision behind it
 ```
+
+The `engagement` data record those roles as metadata, so
+`vasstra(engagement)` alone fits the same model; a data frame without
+metadata falls back to detecting columns that follow a common
+convention, and names any it cannot find.
 
 States are estimated by latent profile analysis, fitted with `latents`,
 by default; `engine` switches to another mixture model or to k-means,

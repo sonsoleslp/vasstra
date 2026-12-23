@@ -90,46 +90,53 @@ call, and every part of it can also be run as an explicit step.</p>
 students measured on eight indicators at eight course positions, from
 the <a href="https://lamethods.org/book1/chapters/ch11-vasstra/ch11-vasstra.html" class="external-link">VaSSTra
 chapter</a> of <em>Learning Analytics Methods and Tutorials</em>. It
-ships analysis-ready with attached role metadata, so no column plumbing
-is needed.</p>
+ships analysis-ready, and records its own roles as metadata; the call
+below names them anyway, because your data will not carry them.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://sonsoles.me/vasstra/">VaSSTra</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"engagement"</span>, package <span class="op">=</span> <span class="st">"VaSSTra"</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
-<h2 id="using-your-own-data">Using your own data<a class="anchor" aria-label="anchor" href="#using-your-own-data"></a>
+<h2 id="a-complete-call">A complete call<a class="anchor" aria-label="anchor" href="#a-complete-call"></a>
 </h2>
 <p><code><a href="../reference/vasstra.html">vasstra()</a></code> needs three roles: the
 <strong>subject</strong> (<code>id</code>), the <strong>time</strong>
 column (<code>time</code>), and the numeric <strong>indicators</strong>
-(<code>variables</code>). The <code>engagement</code> data carry these
-as attached metadata, so they are found automatically; your own data
-frame will not, so you name the subject and time columns. On
-<code>engagement</code> this is redundant, but it is the call you would
-write for data with different column names (the counts are named only to
-keep this section about the roles; left out, they are chosen for you,
-which is the next section):</p>
+(<code>variables</code>). Named in full, with the two counts named as
+well, the whole analysis is this:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/vasstra.html">vasstra</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">indicators</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"course_view_count_z"</span>, <span class="st">"forum_consume_count_z"</span>, <span class="st">"forum_contribute_count_z"</span>,</span>
+<span>  <span class="st">"lecture_view_count_z"</span>, <span class="st">"course_view_regularity_z"</span>, <span class="st">"session_count_z"</span>,</span>
+<span>  <span class="st">"total_duration_z"</span>, <span class="st">"active_days_z"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/vasstra.html">vasstra</a></span><span class="op">(</span></span>
 <span>  <span class="va">engagement</span>,</span>
-<span>  id   <span class="op">=</span> <span class="st">"user_id"</span>,            <span class="co"># one row per subject and time point</span></span>
-<span>  time <span class="op">=</span> <span class="st">"sequence_position"</span>,  <span class="co"># the ordering column</span></span>
-<span>  n_states <span class="op">=</span> <span class="fl">3</span>, n_trajectories <span class="op">=</span> <span class="fl">3</span></span>
+<span>  id             <span class="op">=</span> <span class="st">"user_id"</span>,            <span class="co"># one row per subject and time point</span></span>
+<span>  time           <span class="op">=</span> <span class="st">"sequence_position"</span>,  <span class="co"># the ordering column</span></span>
+<span>  variables      <span class="op">=</span> <span class="va">indicators</span>,           <span class="co"># the numeric measurements</span></span>
+<span>  n_states       <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  n_trajectories <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Selected lpa_model = "VEE" (lpa, bic = 15819.430).</span></span></code></pre></div>
-<p><code>variables</code> was left out on purpose: the numeric columns
-that are not the <code>id</code> or <code>time</code> become the
+<p>That is the call to copy for your own data, and nothing in it is
+magic: each argument names a column or a count. Everything after this
+section is a way of writing less of it. The <code>engagement</code> data
+carry all three roles as attached metadata, so they can be omitted here,
+and a data frame without metadata falls back to detection: the numeric
+columns that are not the <code>id</code> or <code>time</code> become the
 indicators (columns ending in <code>"_z"</code> are preferred when
 present, so a mix of raw and standardized columns picks the standardized
-set; on <code>engagement</code> the attached metadata names that same
 set). Name them when you want a particular subset, as here, where only
 the three activity-volume indicators are kept:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/vasstra.html">vasstra</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">fit_three</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/vasstra.html">vasstra</a></span><span class="op">(</span></span>
 <span>  <span class="va">engagement</span>,</span>
-<span>  id        <span class="op">=</span> <span class="st">"user_id"</span>,</span>
-<span>  time      <span class="op">=</span> <span class="st">"sequence_position"</span>,</span>
-<span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"session_count_z"</span>, <span class="st">"total_duration_z"</span>, <span class="st">"active_days_z"</span><span class="op">)</span>,</span>
-<span>  n_states <span class="op">=</span> <span class="fl">3</span>, n_trajectories <span class="op">=</span> <span class="fl">3</span></span>
+<span>  id             <span class="op">=</span> <span class="st">"user_id"</span>,</span>
+<span>  time           <span class="op">=</span> <span class="st">"sequence_position"</span>,</span>
+<span>  variables      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"session_count_z"</span>, <span class="st">"total_duration_z"</span>, <span class="st">"active_days_z"</span><span class="op">)</span>,</span>
+<span>  n_states       <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  n_trajectories <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Selected lpa_model = "EEE" (lpa, bic = 7020.937).</span></span></code></pre></div>
 <p>Columns that follow a common convention are detected even without
@@ -145,21 +152,13 @@ already carry a categorical state column (the analysis then starts at
 <code><a href="../reference/sequences.html">sequences()</a></code>).</p>
 </div>
 <div class="section level2">
-<h2 id="one-call">One call<a class="anchor" aria-label="anchor" href="#one-call"></a>
+<h2 id="what-the-fit-contains">What the fit contains<a class="anchor" aria-label="anchor" href="#what-the-fit-contains"></a>
 </h2>
-<p><code><a href="../reference/vasstra.html">vasstra()</a></code> detects the subject, time, and indicator roles
-from the attached role metadata (or common column names), compares two
-through six states and trajectories, and fits the recommended counts.
-Every automated decision is reported as it is made and recorded inside
-the fit, so the whole analysis is one call with no arguments:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/vasstra.html">vasstra</a></span><span class="op">(</span><span class="va">engagement</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Selected n_states = 3, lpa_model = "VEE" (lpa, bic = 15819.430); see `diagnostics$selection`.</span></span>
-<span><span class="co">#&gt; Selected n_trajectories = 2 (hamming + pam, silhouette = 0.349); see `diagnostics$selection`.</span></span>
-<span><span class="va">fit</span></span>
+<code class="sourceCode R"><span><span class="va">fit</span></span>
 <span><span class="co">#&gt; VaSSTra Analysis</span></span>
-<span><span class="co">#&gt;   142 subjects | 8 times | 3 states | 2 trajectories</span></span>
-<span><span class="co">#&gt;   hamming + pam | silhouette 0.349</span></span>
+<span><span class="co">#&gt;   142 subjects | 8 times | 3 states | 3 trajectories</span></span>
+<span><span class="co">#&gt;   hamming + pam | silhouette 0.322</span></span>
 <span><span class="co">#&gt;   report_methods() for the pipeline and every decision behind it</span></span></code></pre></div>
 <p>Unnamed states are called <code>State 1</code> to
 <code>State k</code> in increasing order of their indicator profile, so
@@ -167,12 +166,11 @@ the fit, so the whole analysis is one call with no arguments:</p>
 <code>State 3</code> the most; <code><a href="../reference/set_labels.html">set_labels()</a></code> renames them
 after inspection, and <code>state_labels</code> names them in the
 call.</p>
-<p>That call made several decisions on your behalf, and the print above
-shows only their result. <code><a href="../reference/report_methods.html">report_methods()</a></code> reads the whole
-pipeline back: the roles, every option that applied, and each automated
-choice with the criterion and the value that settled it. It is the
-quickest way to write a methods section, or to check that an analysis
-did what you assumed.</p>
+<p>The print shows the result; <code><a href="../reference/report_methods.html">report_methods()</a></code> reads the
+pipeline back: the roles, every option that applied, and the basis of
+each setting, including any choice automation made and the criterion
+that settled it. It is the quickest way to write a methods section, or
+to check that an analysis did what you assumed.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/report_methods.html">report_methods</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt; VaSSTra pipeline</span></span>
@@ -185,7 +183,7 @@ did what you assumed.</p>
 <span><span class="co">#&gt;     lpa_model      VEE                    (selected by BIC = 15819.43, compared 14 structures)</span></span>
 <span><span class="co">#&gt;     standardize    none                   (the default)</span></span>
 <span><span class="co">#&gt;     missing        median                 (the default)</span></span>
-<span><span class="co">#&gt;     n_states       3                      (selected by BIC = 15819.43, compared 2 to 6)</span></span>
+<span><span class="co">#&gt;     n_states       3                      (set by the call)</span></span>
 <span><span class="co">#&gt;     labels                                (the default)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Step 2  states to sequences</span></span>
@@ -195,7 +193,7 @@ did what you assumed.</p>
 <span><span class="co">#&gt;   Step 3  sequences to trajectories</span></span>
 <span><span class="co">#&gt;     dissimilarity  hamming                (the default)</span></span>
 <span><span class="co">#&gt;     method         pam                    (the default)</span></span>
-<span><span class="co">#&gt;     n_trajectories 2                      (selected by SILHOUETTE = 0.349, compared 2 to 6)</span></span>
+<span><span class="co">#&gt;     n_trajectories 3                      (set by the call)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Step 4  describing the trajectories</span></span>
 <span><span class="co">#&gt;     positive       none declared, so the exposure indices are NaN</span></span>
@@ -279,44 +277,44 @@ own objectives instead, with the columns that do not apply dropped.</p>
 <span><span class="co">#&gt;  profiles2          2               1   VEE          -7735           54 15577</span></span>
 <span><span class="co">#&gt;  profiles3          3               1   VEE          -7685           64 15497</span></span>
 <span><span class="co">#&gt;  profiles4          4               1   VEE          -7654           74 15456</span></span>
-<span><span class="co">#&gt;  profiles5          5               1   VEE          -7634           84 15436</span></span>
+<span><span class="co">#&gt;  profiles5          5               1   VEE          -7632           84 15432</span></span>
 <span><span class="co">#&gt;  profiles6          6               1   VEE          -7602           94 15392</span></span>
 <span><span class="co">#&gt;    kic bic_groups bic_individual sabic_groups sabic_individual caic_groups</span></span>
 <span><span class="co">#&gt;  15634      15849          15849        15678            15678       15903</span></span>
 <span><span class="co">#&gt;  15564      15819          15819        15616            15616       15883</span></span>
 <span><span class="co">#&gt;  15533      15829          15829        15593            15593       15903</span></span>
-<span><span class="co">#&gt;  15523      15859          15859        15592            15592       15943</span></span>
+<span><span class="co">#&gt;  15519      15855          15855        15588            15588       15939</span></span>
 <span><span class="co">#&gt;  15489      15865          15865        15567            15567       15959</span></span>
 <span><span class="co">#&gt;  caic_individual awe_groups awe_individual icl_groups icl_individual clc_groups</span></span>
 <span><span class="co">#&gt;            15903      17232          17232      16690          16690      16310</span></span>
 <span><span class="co">#&gt;            15883      17459          17459      16816          16816      16366</span></span>
 <span><span class="co">#&gt;            15903      17529          17529      16786          16786      16266</span></span>
-<span><span class="co">#&gt;            15943      17796          17796      16953          16953      16362</span></span>
+<span><span class="co">#&gt;            15939      18126          18126      17283          17283      16692</span></span>
 <span><span class="co">#&gt;            15959      18232          18232      17288          17288      16627</span></span>
 <span><span class="co">#&gt;  clc_individual profile_entropy group_entropy avepp_min avepp_max avepp_mean</span></span>
 <span><span class="co">#&gt;           16310            0.47            NA      0.80      0.85       0.83</span></span>
 <span><span class="co">#&gt;           16366            0.60            NA      0.77      0.82       0.80</span></span>
 <span><span class="co">#&gt;           16266            0.70            NA      0.77      0.84       0.80</span></span>
-<span><span class="co">#&gt;           16362            0.70            NA      0.77      0.86       0.81</span></span>
+<span><span class="co">#&gt;           16692            0.61            NA      0.73      0.87       0.78</span></span>
 <span><span class="co">#&gt;           16627            0.65            NA      0.74      0.86       0.79</span></span>
 <span><span class="co">#&gt;  avepp_below group_avepp_min group_avepp_max group_avepp_mean group_avepp_below</span></span>
 <span><span class="co">#&gt;            0              NA              NA               NA                NA</span></span>
 <span><span class="co">#&gt;            2              NA              NA               NA                NA</span></span>
 <span><span class="co">#&gt;            2              NA              NA               NA                NA</span></span>
-<span><span class="co">#&gt;            1              NA              NA               NA                NA</span></span>
+<span><span class="co">#&gt;            4              NA              NA               NA                NA</span></span>
 <span><span class="co">#&gt;            4              NA              NA               NA                NA</span></span>
 <span><span class="co">#&gt;  converged boundary min_standardized_eigenvalue min_gaussian_mass</span></span>
 <span><span class="co">#&gt;       TRUE    FALSE                        0.06               362</span></span>
 <span><span class="co">#&gt;       TRUE    FALSE                        0.04                90</span></span>
 <span><span class="co">#&gt;       TRUE    FALSE                        0.03                26</span></span>
-<span><span class="co">#&gt;       TRUE    FALSE                        0.03                24</span></span>
+<span><span class="co">#&gt;       TRUE    FALSE                        0.03                35</span></span>
 <span><span class="co">#&gt;       TRUE    FALSE                        0.03                19</span></span>
 <span><span class="co">#&gt;  n_best_replicated warnings error</span></span>
-<span><span class="co">#&gt;                  3           &lt;NA&gt;</span></span>
-<span><span class="co">#&gt;                  3           &lt;NA&gt;</span></span>
+<span><span class="co">#&gt;                 25           &lt;NA&gt;</span></span>
+<span><span class="co">#&gt;                 25           &lt;NA&gt;</span></span>
+<span><span class="co">#&gt;                  9           &lt;NA&gt;</span></span>
 <span><span class="co">#&gt;                  1           &lt;NA&gt;</span></span>
-<span><span class="co">#&gt;                  2           &lt;NA&gt;</span></span>
-<span><span class="co">#&gt;                  2           &lt;NA&gt;</span></span>
+<span><span class="co">#&gt;                 17           &lt;NA&gt;</span></span>
 <span><span class="fu"><a href="../reference/fit_indices.html">fit_indices</a></span><span class="op">(</span><span class="va">fit</span>, step <span class="op">=</span> <span class="st">"trajectories"</span>, compare <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; VaSSTra fit indices: trajectories (hamming + pam)</span></span>
 <span><span class="co">#&gt;  n_trajectories dissimilarity method silhouette mean_within_distance min_size</span></span>
@@ -326,8 +324,8 @@ own objectives instead, with the columns that do not apply dropped.</p>
 <span><span class="co">#&gt;               5       hamming    pam       0.26                  2.5       13</span></span>
 <span><span class="co">#&gt;               6       hamming    pam       0.26                  2.4       13</span></span>
 <span><span class="co">#&gt;  max_size size_ratio eligible  best fitted</span></span>
-<span><span class="co">#&gt;       115        4.3     TRUE  TRUE   TRUE</span></span>
-<span><span class="co">#&gt;        97        4.4     TRUE FALSE  FALSE</span></span>
+<span><span class="co">#&gt;       115        4.3     TRUE  TRUE  FALSE</span></span>
+<span><span class="co">#&gt;        97        4.4     TRUE FALSE   TRUE</span></span>
 <span><span class="co">#&gt;        73        3.5     TRUE FALSE  FALSE</span></span>
 <span><span class="co">#&gt;        64        4.9     TRUE FALSE  FALSE</span></span>
 <span><span class="co">#&gt;        52        4.0     TRUE FALSE  FALSE</span></span></code></pre></div>
@@ -342,18 +340,26 @@ vector, or only some groups by name.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/set_labels.html">set_labels</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
-<span>  trajectories <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Mostly average"</span>, <span class="st">"Mostly active"</span><span class="op">)</span></span>
+<span>  trajectories <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Mostly average"</span>, <span class="st">"Mostly active"</span>, <span class="st">"Unsettled"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt;       trajectory   n proportion mean_within_distance n_observed unique_states</span></span>
-<span><span class="co">#&gt; 1 Mostly average 115       0.81                  3.1          8           2.0</span></span>
-<span><span class="co">#&gt; 2  Mostly active  27       0.19                  3.9          8           2.2</span></span>
+<span><span class="co">#&gt;       trajectory  n proportion mean_within_distance n_observed unique_states</span></span>
+<span><span class="co">#&gt; 1 Mostly average 97       0.68                  2.6          8           1.8</span></span>
+<span><span class="co">#&gt; 2  Mostly active 22       0.15                  3.5          8           2.1</span></span>
+<span><span class="co">#&gt; 3      Unsettled 23       0.16                  4.2          8           2.5</span></span>
 <span><span class="co">#&gt;   transitions entropy complexity volatility integrative_potential</span></span>
-<span><span class="co">#&gt; 1         2.3    0.43       0.37       0.49                   NaN</span></span>
-<span><span class="co">#&gt; 2         3.0    0.62       0.51       0.58                   NaN</span></span>
+<span><span class="co">#&gt; 1         2.0    0.37       0.32       0.45                   NaN</span></span>
+<span><span class="co">#&gt; 2         3.2    0.61       0.52       0.59                   NaN</span></span>
+<span><span class="co">#&gt; 3         3.2    0.71       0.56       0.65                   NaN</span></span>
 <span><span class="co">#&gt;   negative_exposure</span></span>
 <span><span class="co">#&gt; 1               NaN</span></span>
-<span><span class="co">#&gt; 2               NaN</span></span></code></pre></div>
+<span><span class="co">#&gt; 2               NaN</span></span>
+<span><span class="co">#&gt; 3               NaN</span></span></code></pre></div>
+<p>Names are worth choosing from the fit rather than assumed. The first
+two groups are named for the state they mostly sit in, but the third is
+not a level: it spreads across all three states and carries the highest
+entropy, the most states visited and the highest volatility of the
+three, so it is named for being unsettled.</p>
 <p>The two exposure indices are <code>NaN</code> here because this fit
 declared no <code>positive_states</code> or
 <code>negative_states</code>; naming them in <code><a href="../reference/vasstra.html">vasstra()</a></code>
@@ -480,7 +486,7 @@ algorithms article</a> lists every state and trajectory method.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Mohammed Saqr, Sonsoles López-Pernas.</p>
+  <p>Developed by Sonsoles López-Pernas, Mohammed Saqr.</p>
 </div>
 
 <div class="pkgdown-footer-right">
