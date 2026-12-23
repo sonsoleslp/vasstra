@@ -17,6 +17,14 @@ knitr::opts_chunk$set(
   message = FALSE,
   warning = FALSE
 )
+
+# Nestimate and cograph announce the S3 methods they register when they first
+# load. Loading them here keeps that notice out of the chunk below, which
+# shows messages so that the selection decisions are visible.
+suppressMessages(suppressWarnings({
+  requireNamespace("Nestimate", quietly = TRUE)
+  requireNamespace("cograph", quietly = TRUE)
+}))
 ```
 
 # VaSSTra <img src="man/figures/logo.png" align="right" height="138" alt="" />
@@ -62,16 +70,26 @@ install.packages("VaSSTra")
 
 ## One call
 
-`vasstra(data)` needs nothing else: it detects the subject, time, and
-indicator roles from the attached metadata and selects the state and
-trajectory counts automatically, reporting each decision.
+`vasstra()` runs the whole workflow in one call. Name the subject, the time
+column and the numeric indicators, and it reports every decision it makes on
+its own:
 
 ```{r one-call, message = TRUE}
 library(VaSSTra)
 data("engagement", package = "VaSSTra")
 
-vasstra(engagement)
+vasstra(
+  engagement,
+  id        = "user_id",
+  time      = "sequence_position",
+  variables = grep("_z$", names(engagement), value = TRUE)
+)
 ```
+
+The `engagement` data record those roles as metadata, so `vasstra(engagement)`
+alone fits the same model; a data frame without metadata falls back to
+detecting columns that follow a common convention, and names any it cannot
+find.
 
 States are estimated by latent profile analysis, fitted with `latents`, by
 default; `engine` switches to another mixture model or to k-means, PAM, or
