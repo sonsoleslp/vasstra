@@ -16,10 +16,10 @@ It focuses only on the plots. For the workflow around them (running
 comparing counts, reading fit indices, relabeling groups, and extracting
 tidy tables), see
 [`vignette("get-started")`](https://sonsoles.me/vasstra/articles/get-started.md)
-and
-[`vignette("vasstra-tutorial")`](https://sonsoles.me/vasstra/articles/vasstra-tutorial.md),
-and
-[`vignette("clustering-algorithms")`](https://sonsoles.me/vasstra/articles/clustering-algorithms.md)
+and the [Tutorial
+article](https://sonsoles.me/vasstra/articles/vasstra-tutorial.html),
+and the [Clustering algorithms
+article](https://sonsoles.me/vasstra/articles/clustering-algorithms.html)
 for the estimation methods.
 
 ## The fit
@@ -319,11 +319,11 @@ flow_plot(fit, type = "individual")
 
 ![](plot-review_files/figure-html/flow-individual-1.png)
 
-The
-[`vignette("flow-plots")`](https://sonsoles.me/vasstra/articles/flow-plots.md)
-article covers the rest: colouring by destination or by first/last
-state, restricting to one trajectory, line bundling, thresholding
-negligible flows, and tuning a figure for a manuscript.
+The [Flow plots
+article](https://sonsoles.me/vasstra/articles/flow-plots.html) covers
+the rest: colouring by destination or by first/last state, restricting
+to one trajectory, line bundling, thresholding negligible flows, and
+tuning a figure for a manuscript.
 
 ## Transition network (Nestimate builds, cograph draws)
 
@@ -361,7 +361,7 @@ transition_centrality(fit)
 #> 3 State 3      0.292        0.58
 ```
 
-See
-[`vignette("flow-plots")`](https://sonsoles.me/vasstra/articles/flow-plots.md)
-for the centrality-driven node sizing (`size`, `weights`, `loops`), the
+See the [Flow plots
+article](https://sonsoles.me/vasstra/articles/flow-plots.html) for the
+centrality-driven node sizing (`size`, `weights`, `loops`), the
 per-trajectory networks, and the other paired views.

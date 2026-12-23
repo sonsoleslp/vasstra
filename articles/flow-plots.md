@@ -20,8 +20,8 @@ collapses the same movement into a network whose node sizes come from
 `Nestimate`’s transition-network centralities. This vignette is the
 third in the series:
 [`vignette("get-started")`](https://sonsoles.me/vasstra/articles/get-started.md)
-covers the interface,
-[`vignette("vasstra-tutorial")`](https://sonsoles.me/vasstra/articles/vasstra-tutorial.md)
+covers the interface, the [Tutorial
+article](https://sonsoles.me/vasstra/articles/vasstra-tutorial.html)
 runs the complete analysis, and this one covers the views that answer
 *where movement goes*, in this order:
 

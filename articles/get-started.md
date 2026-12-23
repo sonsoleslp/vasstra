@@ -23,8 +23,10 @@ three roles: the **subject** (`id`), the **time** column (`time`), and
 the numeric **indicators** (`variables`). The `engagement` data carry
 these as attached metadata, so they are found automatically; your own
 data frame will not, so you name the subject and time columns. On
-`engagement` this is redundant, but it is exactly the call you would
-write for data with different column names:
+`engagement` this is redundant, but it is the call you would write for
+data with different column names (the counts are named only to keep this
+section about the roles; left out, they are chosen for you, which is the
+next section):
 
 ``` r
 
@@ -36,9 +38,6 @@ fit <- vasstra(
 )
 #> Selected lpa_model = "VEE" (lpa, bic = 15819.430).
 ```
-
-The counts are named here so that this section stays about the roles;
-left out, they are chosen for you, which is the next section.
 
 `variables` was left out on purpose: the numeric columns that are not
 the `id` or `time` become the indicators (columns ending in `"_z"` are
@@ -315,24 +314,6 @@ The two exposure indices are `NaN` here because this fit declared no
 [`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md) fills
 both.
 
-## Where to go next
-
-[`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md) is a
-thin wrapper over four exported steps,
-[`states()`](https://sonsoles.me/vasstra/reference/states.md),
-[`sequences()`](https://sonsoles.me/vasstra/reference/sequences.md),
-[`trajectories()`](https://sonsoles.me/vasstra/reference/trajectories.md)
-and [`describe()`](https://sonsoles.me/vasstra/reference/describe.md),
-and each one runs on its own with these same defaults. Run them
-explicitly when you want the intermediate objects, when you want to swap
-a method between stages, or when the states already exist and the
-analysis should start at
-[`sequences()`](https://sonsoles.me/vasstra/reference/sequences.md):
-[`vignette("explicit-steps")`](https://sonsoles.me/vasstra/articles/explicit-steps.md)
-works through all four. A model fitted with latents can be passed as
-`engine`; see the [Engines
-article](https://sonsoles.me/vasstra/articles/engines.html).
-
 ## State plots
 
 The fit keeps each step’s object, so plotting `fit$states` draws the
@@ -448,6 +429,24 @@ plot(trajectory_options, metric = "silhouette")
 Recommendations are made within each distance-method pair because mean
 within-trajectory distances are only comparable within one
 dissimilarity.
+
+## Where to go next
+
+[`vasstra()`](https://sonsoles.me/vasstra/reference/vasstra.md) is a
+thin wrapper over four exported steps,
+[`states()`](https://sonsoles.me/vasstra/reference/states.md),
+[`sequences()`](https://sonsoles.me/vasstra/reference/sequences.md),
+[`trajectories()`](https://sonsoles.me/vasstra/reference/trajectories.md)
+and [`describe()`](https://sonsoles.me/vasstra/reference/describe.md),
+and each one runs on its own with these same defaults. Run them
+explicitly when you want the intermediate objects, when you want to swap
+a method between stages, or when the states already exist and the
+analysis should start at
+[`sequences()`](https://sonsoles.me/vasstra/reference/sequences.md):
+[`vignette("explicit-steps")`](https://sonsoles.me/vasstra/articles/explicit-steps.md)
+works through all four. A model fitted with latents can be passed as
+`engine`; see the [Engines
+article](https://sonsoles.me/vasstra/articles/engines.html).
 
 States default to latent profiles fitted with the `latents` package,
 under whichever covariance structure fits best, and `latents` supplies

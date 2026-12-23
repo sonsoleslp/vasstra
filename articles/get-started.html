@@ -104,8 +104,10 @@ column (<code>time</code>), and the numeric <strong>indicators</strong>
 (<code>variables</code>). The <code>engagement</code> data carry these
 as attached metadata, so they are found automatically; your own data
 frame will not, so you name the subject and time columns. On
-<code>engagement</code> this is redundant, but it is exactly the call
-you would write for data with different column names:</p>
+<code>engagement</code> this is redundant, but it is the call you would
+write for data with different column names (the counts are named only to
+keep this section about the roles; left out, they are chosen for you,
+which is the next section):</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/vasstra.html">vasstra</a></span><span class="op">(</span></span>
 <span>  <span class="va">engagement</span>,</span>
@@ -114,8 +116,6 @@ you would write for data with different column names:</p>
 <span>  n_states <span class="op">=</span> <span class="fl">3</span>, n_trajectories <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Selected lpa_model = "VEE" (lpa, bic = 15819.430).</span></span></code></pre></div>
-<p>The counts are named here so that this section stays about the roles;
-left out, they are chosen for you, which is the next section.</p>
 <p><code>variables</code> was left out on purpose: the numeric columns
 that are not the <code>id</code> or <code>time</code> become the
 indicators (columns ending in <code>"_z"</code> are preferred when
@@ -360,20 +360,6 @@ declared no <code>positive_states</code> or
 fills both.</p>
 </div>
 <div class="section level2">
-<h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
-</h2>
-<p><code><a href="../reference/vasstra.html">vasstra()</a></code> is a thin wrapper over four exported steps,
-<code><a href="../reference/states.html">states()</a></code>, <code><a href="../reference/sequences.html">sequences()</a></code>,
-<code><a href="../reference/trajectories.html">trajectories()</a></code> and <code><a href="../reference/describe.html">describe()</a></code>, and each one
-runs on its own with these same defaults. Run them explicitly when you
-want the intermediate objects, when you want to swap a method between
-stages, or when the states already exist and the analysis should start
-at <code><a href="../reference/sequences.html">sequences()</a></code>: <code><a href="../articles/explicit-steps.html">vignette("explicit-steps")</a></code>
-works through all four. A model fitted with latents can be passed as
-<code>engine</code>; see the <a href="https://sonsoles.me/vasstra/articles/engines.html">Engines
-article</a>.</p>
-</div>
-<div class="section level2">
 <h2 id="state-plots">State plots<a class="anchor" aria-label="anchor" href="#state-plots"></a>
 </h2>
 <p>The fit keeps each step’s object, so plotting <code>fit$states</code>
@@ -462,6 +448,20 @@ silhouette, or the negated ICL (larger is better) available through
 <p>Recommendations are made within each distance-method pair because
 mean within-trajectory distances are only comparable within one
 dissimilarity.</p>
+</div>
+<div class="section level2">
+<h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
+</h2>
+<p><code><a href="../reference/vasstra.html">vasstra()</a></code> is a thin wrapper over four exported steps,
+<code><a href="../reference/states.html">states()</a></code>, <code><a href="../reference/sequences.html">sequences()</a></code>,
+<code><a href="../reference/trajectories.html">trajectories()</a></code> and <code><a href="../reference/describe.html">describe()</a></code>, and each one
+runs on its own with these same defaults. Run them explicitly when you
+want the intermediate objects, when you want to swap a method between
+stages, or when the states already exist and the analysis should start
+at <code><a href="../reference/sequences.html">sequences()</a></code>: <code><a href="../articles/explicit-steps.html">vignette("explicit-steps")</a></code>
+works through all four. A model fitted with latents can be passed as
+<code>engine</code>; see the <a href="https://sonsoles.me/vasstra/articles/engines.html">Engines
+article</a>.</p>
 <p>States default to latent profiles fitted with the
 <code>latents</code> package, under whichever covariance structure fits
 best, and <code>latents</code> supplies the other mixture-model engines

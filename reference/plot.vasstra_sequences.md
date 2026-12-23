@@ -66,8 +66,8 @@ alluvial and individual flow views.
 ## Examples
 
 ``` r
-# Drawing every aligned sequence takes longer than the fit does, so a
-# small panel keeps this quick; it reads the same on a real cohort.
+# The heatmap draws every aligned sequence, so a small panel keeps this
+# quick; it reads the same on a real cohort.
 set.seed(1)
 data <- expand.grid(student = 1:14, course = 1:4)
 level <- rep(c(2, 9, 16), length.out = nrow(data))

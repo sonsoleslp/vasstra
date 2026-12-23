@@ -236,8 +236,8 @@ says so when it does not get one. The view to reach for there is
 VaSSTra’s own sequences, one panel per trajectory, for a fit from any
 engine. On a default fit clustered with LCS and Ward it separates the
 levels more cleanly than the three latent transition classes above do;
-see
-[`vignette("plot-review")`](https://sonsoles.me/vasstra/articles/plot-review.md).
+see the [Plot review
+article](https://sonsoles.me/vasstra/articles/plot-review.html).
 
 ## Evaluating a model engine
 

@@ -277,9 +277,9 @@ then more slowly, but never reaching a minimum. This is precisely why
 the chapter’s three profiles rest on interpretability and the
 classification-quality columns rather than on a BIC minimum. The
 evaluation’s candidate table makes that argument honest: the `best` flag
-marks what the criterion picks among eligible solutions (five profiles
-here; six fails the five-percent floor), `fitted` marks what was chosen,
-and the two need not agree.
+marks what the criterion picks among eligible solutions (four profiles
+here; five and six fail the five-percent floor), `fitted` marks what was
+chosen, and the two need not agree.
 
 ## 3. Understanding what the states are
 
