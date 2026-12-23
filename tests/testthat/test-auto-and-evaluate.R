@@ -332,3 +332,35 @@ test_that("state bar and overview plots return the profile matrix", {
     "one color per state"
   )
 })
+
+test_that("evaluate() on a whole fit passes the candidate ranges on", {
+  data <- make_vasstra_data()
+  fit <- suppressMessages(vasstra(
+    data,
+    n_states = 3,
+    n_trajectories = 3,
+    lpa_model = "EEI",
+    n_start = 3L
+  ))
+
+  # The arguments reached the steps: a narrowed range is a narrowed table.
+  # They were accepted and silently dropped before, so the default two-to-six
+  # range was compared whatever the caller asked for.
+  narrowed <- as.data.frame(suppressMessages(
+    evaluate(fit, n_states = 2:3, n_trajectories = 2:3)
+  ))
+  expect_identical(
+    sort(unique(narrowed$k[narrowed$unit == "states"])),
+    2:3
+  )
+  expect_identical(
+    sort(unique(narrowed$k[narrowed$unit == "trajectories"])),
+    2:3
+  )
+
+  wide <- as.data.frame(suppressMessages(evaluate(fit)))
+  expect_gt(
+    length(unique(wide$k[wide$unit == "states"])),
+    length(unique(narrowed$k[narrowed$unit == "states"]))
+  )
+})

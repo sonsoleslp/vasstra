@@ -13,7 +13,7 @@ evaluate(x, ...)
 
 \method{evaluate}{vasstra_trajectories}(x, n_trajectories = NULL, ...)
 
-\method{evaluate}{vasstra}(x, ...)
+\method{evaluate}{vasstra}(x, n_states = NULL, n_trajectories = NULL, ...)
 }
 \arguments{
 \item{x}{A \code{vasstra_states}, \code{vasstra_trajectories}, or complete
@@ -57,5 +57,6 @@ level <- rep(c(2, 8, 16), length.out = nrow(data))
 data$views <- level + rnorm(nrow(data), sd = 0.4)
 data$duration <- level * 3 + rnorm(nrow(data), sd = 0.4)
 states <- states(data, n_states = 3, lpa_model = "EEI", n_start = 5L)
-evaluate(states)
+# Two candidates rather than the default two-to-six keeps this quick.
+evaluate(states, n_states = 2:3)
 }

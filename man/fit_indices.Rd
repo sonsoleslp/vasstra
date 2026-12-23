@@ -64,5 +64,5 @@ data$views <- level + rnorm(nrow(data), sd = 0.4)
 data$duration <- level * 3 + rnorm(nrow(data), sd = 0.4)
 states <- states(data, n_states = 3, lpa_model = "EEI", n_start = 5L)
 fit_indices(states)
-fit_indices(states, compare = TRUE)
+fit_indices(states, compare = TRUE, n_states = 2:3)
 }

@@ -32,7 +32,8 @@
 #' data$views <- level + rnorm(nrow(data), sd = 0.4)
 #' data$duration <- level * 3 + rnorm(nrow(data), sd = 0.4)
 #' states <- states(data, n_states = 3, lpa_model = "EEI", n_start = 5L)
-#' evaluate(states)
+#' # Two candidates rather than the default two-to-six keeps this quick.
+#' evaluate(states, n_states = 2:3)
 #' @export
 evaluate <- function(x, ...) {
   UseMethod("evaluate")
@@ -315,11 +316,20 @@ evaluate.vasstra_trajectories <- function(x, n_trajectories = NULL, ...) {
 
 #' @rdname evaluate
 #' @export
-evaluate.vasstra <- function(x, ...) {
+evaluate.vasstra <- function(x, n_states = NULL, n_trajectories = NULL,
+                             ...) {
   stopifnot(inherits(x, "vasstra"))
+  # Each unit's candidates are passed on, so narrowing the range on a whole
+  # fit works as it does on a step. Dropping them silently scanned the full
+  # default range instead.
   result <- list(
-    states = if (is.null(x$states)) NULL else evaluate(x$states),
-    trajectories = evaluate(x$trajectories)
+    states = if (is.null(x$states)) {
+      NULL
+    } else {
+      evaluate(x$states, n_states = n_states, ...)
+    },
+    trajectories = evaluate(x$trajectories, n_trajectories = n_trajectories,
+                            ...)
   )
   structure(
     result[!vapply(result, is.null, logical(1L))],

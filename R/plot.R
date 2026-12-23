@@ -634,10 +634,16 @@ plot.vasstra_state_choices <- function(
 #' @return The tidy candidate data used in the plot, invisibly.
 #'
 #' @examples
-#' data("engagement", package = "VaSSTra")
-#' sequences <- sequences(states(engagement, n_states = 3,
+#' # Each candidate count is a separate clustering, so a small panel keeps
+#' # this quick; it reads the same on a real cohort.
+#' set.seed(1)
+#' data <- expand.grid(student = 1:14, course = 1:4)
+#' level <- rep(c(2, 9, 16), length.out = nrow(data))
+#' data$views <- level + rnorm(nrow(data), sd = 0.4)
+#' data$duration <- level * 3 + rnorm(nrow(data), sd = 0.4)
+#' sequences <- sequences(states(data, n_states = 3,
 #'                                lpa_model = "EEI", n_start = 5L))
-#' options <- trajectory_choices(sequences, n_trajectories = 2:4)
+#' options <- trajectory_choices(sequences, n_trajectories = 2:3)
 #' plot(options)
 #' @export
 plot.vasstra_trajectory_choices <- function(
@@ -1578,7 +1584,7 @@ plot.vasstra_evaluation <- function(
 #' data$duration <- level * 3 + rnorm(nrow(data), sd = 0.4)
 #' fit <- vasstra(data, n_states = 3, n_trajectories = 3,
 #'                lpa_model = "EEI", n_start = 5L)
-#' plot(evaluate(fit))
+#' plot(evaluate(fit, n_states = 2:3, n_trajectories = 2:3))
 #' @export
 plot.vasstra_evaluations <- function(
     x,
