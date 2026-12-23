@@ -64,6 +64,15 @@ that the chapter had fixed:
 report_methods(fit)
 ```
 
+Every line above carries its basis in brackets, so the four chapter choices
+read as *set by the call* or *fixed by the labels* and nothing of substance
+is left as *the default*. `as.data.frame()` on the same object returns one
+row per decision, which is the form a methods table wants:
+
+```{r report-table}
+as.data.frame(report_methods(fit))
+```
+
 ## Step 1. The states
 
 ```{r states}
@@ -199,7 +208,7 @@ data.frame(
   Average    = c(sum(chapter$State == "Average"),    sum(vasstra_states == "Average")),
   Active     = c(sum(chapter$State == "Active"),     sum(vasstra_states == "Active"))
 )
-c(ARI = round(adjustedRandIndex(chapter$State, vasstra_states), 4),
+c(ARI = round(mclust::adjustedRandIndex(chapter$State, vasstra_states), 4),
   disagreements = sum(as.character(chapter$State) != as.character(vasstra_states)))
 ```
 
@@ -216,14 +225,17 @@ vasstra_trajectory <- setNames(
 )
 aligned <- vasstra_trajectory[match(names(chapter_trajectory),
                                     names(vasstra_trajectory))]
-round(adjustedRandIndex(chapter_trajectory, aligned), 4)
+round(mclust::adjustedRandIndex(chapter_trajectory, aligned), 4)
 table(chapter = chapter_trajectory, VaSSTra = aligned)
 ```
 
-The `Mostly average` group is identical and nests perfectly, and 40 of the 43
-`Mostly active` students agree. The whole divergence is a handful of
-borderline sequences that the two state fits disagree about, which is enough
-to move them across a cut in the dendrogram.
+The chapter's average group nests perfectly inside this one: all 64 of its
+students land in `Mostly average`, which is the larger group of the two at
+78. And 40 of the 43 `Mostly active` students agree. Fifteen students in all
+fall differently, eleven of them from the chapter's disengaged group into
+`Mostly average`. The whole divergence is a handful of borderline sequences
+that the two state fits disagree about, which is enough to move them across a
+cut in the dendrogram.
 
 ## Verdict
 
