@@ -32,8 +32,8 @@ bibentry(
   key      = "vasstra-package",
   title    = "{VaSSTra}: Simple Variables to States to Sequences to Trajectories",
   author   = c(
-    person("Mohammed", "Saqr"),
-    person("Sonsoles", "López-Pernas")
+    person("Sonsoles", "López-Pernas"),
+    person("Mohammed", "Saqr")
   ),
   year     = format(Sys.Date(), "%Y"),
   note     = paste("R package version", meta$Version),
